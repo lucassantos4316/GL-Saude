@@ -11,7 +11,9 @@ import AdultAuthorizationReview from "@/components/AdultAuthorizationReview";
 import AppointmentChangeRequests from "@/components/AppointmentChangeRequests";
 import ClinicBookingSettings from "@/components/ClinicBookingSettings";
 import SupabaseLogin from "@/components/SupabaseLogin";
+import { StaffAppointmentActions } from "@/components/StaffAppointmentActions";
 import PublicLanding from "@/pages/PublicLanding";
+import { appointmentStatusLabel } from "@/lib/appointmentStatus";
 import { trpc } from "@/lib/trpc";
 import { ProfileNavigation, ProfilePage } from "@/components/ProfilePages";
 import type { ProfileSection } from "@/components/ProfilePages";
@@ -1336,17 +1338,6 @@ function Booking({ onDone }: { onDone: () => void }) {
   );
 }
 
-const appointmentStatusLabels: Record<string, string> = {
-  held: "Reserva temporária",
-  pending_payment: "Pagamento pendente",
-  confirmed: "Confirmado",
-  cancelled: "Cancelado",
-  completed: "Concluído",
-};
-
-function appointmentStatusLabel(status: string) {
-  return appointmentStatusLabels[status] ?? status;
-}
 
 function WorkspacePanel({ role, active }: { role: Role; active: string }) {
   const doctorAgenda = trpc.doctor.agenda.useQuery(undefined, {
@@ -1460,6 +1451,14 @@ function WorkspacePanel({ role, active }: { role: Role; active: string }) {
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
                   {item.kind === "consultation" ? "Consulta" : "Exame"}
+                  {" · "}
+                  {item.modality === "telehealth"
+                    ? "Teleconsulta"
+                    : "Presencial"}
+                  {" · "}
+                  {item.coverage_type === "insurance"
+                    ? "Convênio"
+                    : "Particular"}
                 </p>
               </div>
             </div>
@@ -1469,6 +1468,10 @@ function WorkspacePanel({ role, active }: { role: Role; active: string }) {
             >
               {appointmentStatusLabel(item.status)}
             </Badge>
+            <StaffAppointmentActions
+              appointment={item}
+              role={role === "doctor" ? "doctor" : "operator"}
+            />
           </div>
         ))}
       </CardContent>

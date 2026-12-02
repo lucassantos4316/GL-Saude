@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { appointmentStatusLabel } from "@/lib/appointmentStatus";
 import { trpc } from "@/lib/trpc";
 import type { Tables } from "@/lib/supabaseTypes";
 import {
@@ -35,19 +36,19 @@ type AvailabilitySlot = {
   timezone: string;
 };
 
-const statusLabels: Record<string, string> = {
-  held: "Reserva temporária",
-  pending_payment: "Pagamento pendente",
-  confirmed: "Confirmado",
-  cancelled: "Cancelado",
-  completed: "Concluído",
-};
-
 const paymentStatusLabels: Record<string, string> = {
   pending: "Pendente",
   confirmed: "Confirmado",
   failed: "Falhou",
   refunded: "Reembolsado",
+  cancelled: "Cancelado",
+};
+
+const paymentMethodLabels: Record<string, string> = {
+  pix: "Pix",
+  credit_card: "Cartão de crédito",
+  on_site: "Pagamento na clínica",
+  insurance: "Convênio",
 };
 
 const historyLabels: Record<string, string> = {
@@ -58,6 +59,10 @@ const historyLabels: Record<string, string> = {
   reschedule_requested: "Remarcação solicitada",
   change_request_approved: "Solicitação aprovada",
   change_request_rejected: "Solicitação recusada",
+  submitted: "Solicitação enviada à clínica",
+  confirmed: "Agendamento confirmado",
+  completed: "Atendimento concluído",
+  expired: "Reserva expirada",
 };
 
 function localDate(value: Date, timezone: string) {
@@ -154,6 +159,17 @@ function AppointmentCard({
       setReschedulingOpen(false);
     },
   });
+  const submitReservation = trpc.clinic.submitHeld.useMutation({
+    onSuccess: async () => {
+      await utils.clinic.myAppointments.invalidate();
+      toast.success("Solicitação enviada para a clínica.");
+    },
+    onError: error => toast.error(error.message),
+  });
+  const canSubmitReservation =
+    appointment.status === "held" &&
+    Boolean(appointment.hold_expires_at) &&
+    new Date(appointment.hold_expires_at ?? 0) > new Date();
   const canRequestChange =
     ["held", "confirmed", "pending_payment"].includes(appointment.status) &&
     new Date(appointment.starts_at) > new Date();
@@ -205,7 +221,7 @@ function AppointmentCard({
                 : ""}
             </h3>
             <Badge variant="outline">
-              {statusLabels[appointment.status] ?? appointment.status}
+              {appointmentStatusLabel(appointment.status)}
             </Badge>
             {pendingRequest && (
               <Badge className="bg-amber-100 text-amber-900 hover:bg-amber-100">
@@ -266,6 +282,20 @@ function AppointmentCard({
             )}
             Detalhes
           </Button>
+          {canSubmitReservation && (
+            <Button
+              type="button"
+              className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+              disabled={submitReservation.isPending}
+              onClick={() =>
+                submitReservation.mutate({ appointmentId: appointment.id })
+              }
+            >
+              {submitReservation.isPending
+                ? "Enviando…"
+                : "Enviar para a clínica"}
+            </Button>
+          )}
           {canRequestChange && !pendingRequest && (
             <>
               {appointment.status === "held" &&
@@ -457,9 +487,14 @@ function AppointmentCard({
               <ul className="mt-2 space-y-2 text-sm text-slate-600">
                 {appointment.payments.map(payment => (
                   <li key={payment.id} className="rounded-lg bg-white p-3">
-                    <p>{payment.method === "pix" ? "PIX" : "Cartão"}</p>
+                    <p>
+                      {paymentMethodLabels[payment.method] ?? payment.method}
+                    </p>
                     <p className="mt-1">
-                      R$ {payment.amount.toFixed(2).replace(".", ",")} ·{" "}
+                      {payment.method === "insurance"
+                        ? "Coberto pelo convênio"
+                        : `R$ ${payment.amount.toFixed(2).replace(".", ",")}`}{" "}
+                      ·{" "}
                       {paymentStatusLabels[payment.status] ?? payment.status}
                     </p>
                   </li>

@@ -74,6 +74,18 @@ const KNOWN_MESSAGES: Record<string, string> = {
   "This temporary reservation has expired":
     "Esta reserva temporária expirou.",
   "Unsupported appointment modality": "Modalidade de atendimento inválida.",
+  "Only authenticated patients can submit appointments":
+    "Somente pacientes autenticados podem enviar a solicitação.",
+  "This reservation can no longer be submitted":
+    "Esta reserva não pode mais ser enviada para a clínica.",
+  "Only appointments awaiting confirmation can be confirmed":
+    "Somente agendamentos aguardando confirmação podem ser confirmados.",
+  "Only clinic staff can record payments":
+    "Somente a equipe da clínica pode registrar pagamentos.",
+  "Only confirmed appointments can be completed":
+    "Somente agendamentos confirmados podem ser concluídos.",
+  "Appointments cannot be completed before they start":
+    "O atendimento só pode ser concluído após o horário de início.",
   "Adult dependents require their own email for consent verification":
     "Dependentes adultos precisam de um e-mail próprio para autorização.",
 };

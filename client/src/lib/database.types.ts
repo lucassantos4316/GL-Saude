@@ -303,7 +303,8 @@ export type Database = {
             | "pending_payment"
             | "confirmed"
             | "cancelled"
-            | "completed";
+            | "completed"
+            | "expired";
           starts_at: string;
           ends_at: string;
           modality: "in_person" | "telehealth";
@@ -327,7 +328,8 @@ export type Database = {
             | "pending_payment"
             | "confirmed"
             | "cancelled"
-            | "completed";
+            | "completed"
+            | "expired";
           starts_at: string;
           ends_at: string;
           modality?: "in_person" | "telehealth";
@@ -351,7 +353,8 @@ export type Database = {
             | "pending_payment"
             | "confirmed"
             | "cancelled"
-            | "completed";
+            | "completed"
+            | "expired";
           starts_at?: string;
           ends_at?: string;
           modality?: "in_person" | "telehealth";
@@ -375,7 +378,11 @@ export type Database = {
             | "cancellation_requested"
             | "reschedule_requested"
             | "change_request_approved"
-            | "change_request_rejected";
+            | "change_request_rejected"
+            | "submitted"
+            | "confirmed"
+            | "completed"
+            | "expired";
           previous_status: string | null;
           new_status: string | null;
           previous_starts_at: string | null;
@@ -394,7 +401,11 @@ export type Database = {
             | "cancellation_requested"
             | "reschedule_requested"
             | "change_request_approved"
-            | "change_request_rejected";
+            | "change_request_rejected"
+            | "submitted"
+            | "confirmed"
+            | "completed"
+            | "expired";
           previous_status?: string | null;
           new_status?: string | null;
           previous_starts_at?: string | null;
@@ -413,7 +424,11 @@ export type Database = {
             | "cancellation_requested"
             | "reschedule_requested"
             | "change_request_approved"
-            | "change_request_rejected";
+            | "change_request_rejected"
+            | "submitted"
+            | "confirmed"
+            | "completed"
+            | "expired";
           previous_status?: string | null;
           new_status?: string | null;
           previous_starts_at?: string | null;
@@ -470,8 +485,8 @@ export type Database = {
         {
           id: string;
           appointment_id: string;
-          method: "pix" | "credit_card";
-          status: "pending" | "confirmed" | "failed" | "refunded";
+          method: "pix" | "credit_card" | "on_site" | "insurance";
+          status: "pending" | "confirmed" | "failed" | "refunded" | "cancelled";
           amount: number;
           gateway_reference: string | null;
           confirmed_at: string | null;
@@ -480,8 +495,8 @@ export type Database = {
         {
           id?: string;
           appointment_id: string;
-          method: "pix" | "credit_card";
-          status?: "pending" | "confirmed" | "failed" | "refunded";
+          method: "pix" | "credit_card" | "on_site" | "insurance";
+          status?: "pending" | "confirmed" | "failed" | "refunded" | "cancelled";
           amount: number;
           gateway_reference?: string | null;
           confirmed_at?: string | null;
@@ -490,8 +505,8 @@ export type Database = {
         {
           id?: string;
           appointment_id?: string;
-          method?: "pix" | "credit_card";
-          status?: "pending" | "confirmed" | "failed" | "refunded";
+          method?: "pix" | "credit_card" | "on_site" | "insurance";
+          status?: "pending" | "confirmed" | "failed" | "refunded" | "cancelled";
           amount?: number;
           gateway_reference?: string | null;
           confirmed_at?: string | null;
@@ -799,6 +814,26 @@ export type Database = {
           p_approve: boolean;
           p_resolution_note?: string | null;
         };
+        Returns: undefined;
+      };
+      expire_stale_holds: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      submit_held_appointment: {
+        Args: { p_appointment_id: string };
+        Returns: Json;
+      };
+      confirm_appointment: {
+        Args: { p_appointment_id: string };
+        Returns: undefined;
+      };
+      cancel_appointment_by_staff: {
+        Args: { p_appointment_id: string; p_reason: string };
+        Returns: Json;
+      };
+      complete_appointment: {
+        Args: { p_appointment_id: string; p_payment_received?: boolean };
         Returns: undefined;
       };
     };

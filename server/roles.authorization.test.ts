@@ -18,9 +18,27 @@ vi.mock("./db", () => ({
     async () => "1c5e1f4a-0c25-42df-9ed0-98a5bb8cfd28"
   ),
   updateUserProfile: vi.fn(),
+  expireStaleHolds: vi.fn(async () => undefined),
+  submitHeldAppointment: vi.fn(async () => ({
+    status: "pending_payment",
+    payment_method: "on_site",
+  })),
+  confirmAppointment: vi.fn(async () => undefined),
+  cancelAppointmentByStaff: vi.fn(async () => ({
+    status: "cancelled",
+    refund_required: false,
+  })),
+  completeAppointment: vi.fn(async () => undefined),
 }));
 
-import { createHeldAppointment } from "./db";
+import {
+  cancelAppointmentByStaff,
+  completeAppointment,
+  confirmAppointment,
+  createHeldAppointment,
+  expireStaleHolds,
+  submitHeldAppointment,
+} from "./db";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 
@@ -161,6 +179,7 @@ describe("GL Saúde role authorization", () => {
     await expect(patient.clinic.myAppointments()).resolves.toEqual([]);
     await expect(doctor.doctor.agenda()).resolves.toEqual([]);
     await expect(receptionist.operator.clinicAgenda()).resolves.toEqual([]);
+    expect(expireStaleHolds).toHaveBeenCalledTimes(3);
   });
 
   it("restricts booking and appointment mutation to patient role", async () => {
@@ -226,5 +245,71 @@ describe("GL Saúde role authorization", () => {
     await expect(
       globalAdmin.operator.resolveAppointmentChange(request)
     ).resolves.toBeUndefined();
+  });
+
+  it("lets only patients submit their temporary reservation", async () => {
+    const input = { appointmentId: "1c5e1f4a-0c25-42df-9ed0-98a5bb8cfd28" };
+    await expect(
+      appRouter.createCaller(context("patient")).clinic.submitHeld(input)
+    ).resolves.toMatchObject({ status: "pending_payment" });
+    for (const role of ["doctor", "receptionist", "global_admin"] as const) {
+      await expect(
+        appRouter.createCaller(context(role)).clinic.submitHeld(input)
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+    expect(submitHeldAppointment).toHaveBeenCalledTimes(1);
+  });
+
+  it("limits confirmation and cancellation to clinic staff", async () => {
+    const appointmentId = "1c5e1f4a-0c25-42df-9ed0-98a5bb8cfd28";
+    for (const role of ["patient", "doctor", "health_professional"] as const) {
+      const caller = appRouter.createCaller(context(role));
+      await expect(
+        caller.operator.confirmAppointment({ appointmentId })
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(
+        caller.operator.cancelAppointment({ appointmentId, reason: "Teste" })
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+    for (const role of ["receptionist", "clinic_admin", "global_admin"] as const) {
+      const caller = appRouter.createCaller(context(role));
+      await expect(
+        caller.operator.confirmAppointment({ appointmentId })
+      ).resolves.toEqual({ success: true });
+      await expect(
+        caller.operator.cancelAppointment({ appointmentId, reason: "Teste" })
+      ).resolves.toMatchObject({ status: "cancelled" });
+    }
+    expect(confirmAppointment).toHaveBeenCalledTimes(3);
+    expect(cancelAppointmentByStaff).toHaveBeenCalledTimes(3);
+  });
+
+  it("never lets professionals record payment when completing", async () => {
+    const appointmentId = "1c5e1f4a-0c25-42df-9ed0-98a5bb8cfd28";
+    await expect(
+      appRouter
+        .createCaller(context("doctor"))
+        .doctor.completeAppointment({ appointmentId })
+    ).resolves.toEqual({ success: true });
+    expect(completeAppointment).toHaveBeenLastCalledWith(
+      expect.anything(),
+      appointmentId,
+      false
+    );
+    await expect(
+      appRouter
+        .createCaller(context("receptionist"))
+        .operator.completeAppointment({ appointmentId, paymentReceived: true })
+    ).resolves.toEqual({ success: true });
+    expect(completeAppointment).toHaveBeenLastCalledWith(
+      expect.anything(),
+      appointmentId,
+      true
+    );
+    await expect(
+      appRouter
+        .createCaller(context("patient"))
+        .doctor.completeAppointment({ appointmentId })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

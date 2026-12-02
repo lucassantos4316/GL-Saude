@@ -18,6 +18,7 @@ import {
   listClinicCatalog,
   type ClinicCatalogEntry,
 } from "@/lib/clinicCatalog";
+import { appointmentStatusLabel } from "@/lib/appointmentStatus";
 import { trpc } from "@/lib/trpc";
 import type { Tables } from "@/lib/supabaseTypes";
 import {
@@ -197,14 +198,6 @@ function buildTrendData(
 
   return buckets;
 }
-
-const statusLabels: Record<string, string> = {
-  held: "Reserva temporária",
-  pending_payment: "Pagamento pendente",
-  confirmed: "Confirmado",
-  cancelled: "Cancelado",
-  completed: "Concluído",
-};
 
 export default function OverviewDashboard({
   role,
@@ -953,7 +946,7 @@ export default function OverviewDashboard({
                 variant="outline"
                 className="border-[#E2E8F0] bg-white text-[#2563EB]"
               >
-                {statusLabels[appointment.status] ?? appointment.status}
+                {appointmentStatusLabel(appointment.status)}
               </Badge>
               <Button
                 type="button"
@@ -1166,8 +1159,7 @@ export default function OverviewDashboard({
                       variant="outline"
                       className="mt-3 border-[#E2E8F0] bg-white text-[#2563EB]"
                     >
-                      {statusLabels[nextAppointment.status] ??
-                        nextAppointment.status}
+                      {appointmentStatusLabel(nextAppointment.status)}
                     </Badge>
                   </div>
                 ) : (
@@ -1308,7 +1300,7 @@ export default function OverviewDashboard({
                     variant="outline"
                     className="mt-3 border-[#E2E8F0] bg-white text-[#2563EB]"
                   >
-                    {statusLabels[upcoming[0].status] ?? upcoming[0].status}
+                    {appointmentStatusLabel(upcoming[0].status)}
                   </Badge>
                 </div>
               ) : (

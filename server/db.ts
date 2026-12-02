@@ -452,6 +452,63 @@ export async function updateHeldAppointment(
   return data;
 }
 
+/**
+ * Marca como "expired" as reservas temporárias vencidas. É idempotente; uma
+ * falha aqui não deve impedir a listagem, então apenas registra o erro.
+ */
+export async function expireStaleHolds(supabase: RequestSupabase) {
+  const { error } = await supabase.rpc("expire_stale_holds");
+  if (error) {
+    console.error("[Database] Could not expire stale holds:", error);
+  }
+}
+
+export async function submitHeldAppointment(
+  supabase: RequestSupabase,
+  appointmentId: string
+) {
+  const { data, error } = await supabase.rpc("submit_held_appointment", {
+    p_appointment_id: appointmentId,
+  });
+  if (error) throw toTRPCError(error);
+  return data as { status: "pending_payment"; payment_method: string };
+}
+
+export async function confirmAppointment(
+  supabase: RequestSupabase,
+  appointmentId: string
+) {
+  const { error } = await supabase.rpc("confirm_appointment", {
+    p_appointment_id: appointmentId,
+  });
+  if (error) throw toTRPCError(error);
+}
+
+export async function cancelAppointmentByStaff(
+  supabase: RequestSupabase,
+  appointmentId: string,
+  reason: string
+) {
+  const { data, error } = await supabase.rpc("cancel_appointment_by_staff", {
+    p_appointment_id: appointmentId,
+    p_reason: reason,
+  });
+  if (error) throw toTRPCError(error);
+  return data as { status: "cancelled"; refund_required: boolean };
+}
+
+export async function completeAppointment(
+  supabase: RequestSupabase,
+  appointmentId: string,
+  paymentReceived: boolean
+) {
+  const { error } = await supabase.rpc("complete_appointment", {
+    p_appointment_id: appointmentId,
+    p_payment_received: paymentReceived,
+  });
+  if (error) throw toTRPCError(error);
+}
+
 export async function listAppointmentsForProfessional(
   supabase: RequestSupabase,
   userId: string

@@ -400,6 +400,12 @@ export default function AppointmentBooking({
     },
     onError: error => setErrorMessage(error.message),
   });
+  const submitReservation = trpc.clinic.submitHeld.useMutation({
+    onSuccess: async () => {
+      await utils.clinic.myAppointments.invalidate();
+      toast.success("Solicitação enviada para a clínica.");
+    },
+  });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -462,6 +468,7 @@ export default function AppointmentBooking({
   };
 
   if (reservationId) {
+    const submitted = submitReservation.isSuccess;
     return (
       <div className="mx-auto max-w-2xl space-y-6">
         <Card className="border-0 shadow-sm">
@@ -471,12 +478,14 @@ export default function AppointmentBooking({
             </div>
             <div className="text-center">
               <h2 className="text-2xl font-bold">
-                Reserva temporária realizada
+                {submitted
+                  ? "Solicitação enviada"
+                  : "Horário reservado por 10 minutos"}
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Seu horário está reservado por até 10 minutos. Esta reserva
-                ainda não é uma confirmação final; pagamento e confirmação
-                online dependem da integração com a clínica.
+                {submitted
+                  ? "A clínica vai analisar e confirmar seu atendimento. Acompanhe o status em Meus agendamentos."
+                  : "Confira os dados abaixo e envie a solicitação para a clínica antes que a reserva expire."}
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 p-4 text-sm">
@@ -530,9 +539,37 @@ export default function AppointmentBooking({
                 <p className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-800">
                   {modality === "in_person"
                     ? `Orientação: compareça à clínica${selectedClinic?.address ? ` em ${selectedClinic.address}` : ""} no horário reservado.`
-                    : "Orientação: os dados para acesso à teleconsulta ainda dependem da confirmação da clínica."}{" "}
-                  A reserva temporária não confirma pagamento ou atendimento.
+                    : "Orientação: os dados para acesso à teleconsulta serão enviados após a confirmação da clínica."}{" "}
+                  {coverageType === "private"
+                    ? "O pagamento é feito diretamente na clínica."
+                    : "A clínica confirmará a cobertura do convênio."}
                 </p>
+                {!submitted && (
+                  <>
+                    {submitReservation.error && (
+                      <p
+                        className="rounded-xl bg-red-50 p-3 text-sm text-red-700"
+                        role="alert"
+                      >
+                        {submitReservation.error.message}
+                      </p>
+                    )}
+                    <Button
+                      type="button"
+                      className="w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      disabled={submitReservation.isPending}
+                      onClick={() =>
+                        submitReservation.mutate({
+                          appointmentId: reservationId,
+                        })
+                      }
+                    >
+                      {submitReservation.isPending
+                        ? "Enviando…"
+                        : "Enviar solicitação para a clínica"}
+                    </Button>
+                  </>
+                )}
                 <Button
                   type="button"
                   variant="outline"
@@ -543,7 +580,7 @@ export default function AppointmentBooking({
                       reservedSlot.starts_at,
                       reservedSlot.ends_at,
                       `GL Saúde · ${selectedProfessional.display_name}`,
-                      `Reserva temporária. ${selectedClinic?.name ?? ""}. Protocolo: ${reservationId}`
+                      `${submitted ? "Aguardando confirmação da clínica" : "Reserva temporária"}. ${selectedClinic?.name ?? ""}. Protocolo: ${reservationId}`
                     )
                   }
                 >
@@ -554,11 +591,32 @@ export default function AppointmentBooking({
             )}
             <Button
               type="button"
+              variant={submitted ? "default" : "outline"}
               onClick={onViewAppointments}
-              className="w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+              className={
+                submitted
+                  ? "w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                  : "w-full"
+              }
             >
               Ver meus agendamentos
             </Button>
+            {submitted && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                onClick={() => {
+                  setReservationId(null);
+                  setReservedSlot(null);
+                  setSelectedStart("");
+                  submitReservation.reset();
+                  void availability.refetch();
+                }}
+              >
+                Fazer outro agendamento
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -1148,9 +1206,9 @@ export default function AppointmentBooking({
                   </fieldset>
                   {coverageType === "private" && (
                     <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-                      Pagamento online não está configurado. As formas de
-                      pagamento devem ser confirmadas diretamente com a clínica;
-                      esta reserva não inicia uma cobrança.
+                      Pagamento online não está disponível. O valor da consulta
+                      é pago diretamente na clínica; esta reserva não inicia
+                      nenhuma cobrança.
                     </p>
                   )}
                   {coverageType === "insurance" && (
@@ -1517,9 +1575,9 @@ export default function AppointmentBooking({
                       </div>
                     )}
                   <p className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-800">
-                    Esta ação cria uma reserva temporária de 10 minutos. Ela não
-                    confirma pagamento ou atendimento. Nenhum pagamento será
-                    simulado; a clínica deverá confirmar cobertura e condições.
+                    Esta ação segura o horário por 10 minutos. Em seguida, envie
+                    a solicitação para a clínica, que confirmará o atendimento.
+                    Nenhum pagamento é cobrado online.
                   </p>
                   {errorMessage && (
                     <p

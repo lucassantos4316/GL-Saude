@@ -10,6 +10,11 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   archivePatientProfile,
+  cancelAppointmentByStaff,
+  completeAppointment,
+  confirmAppointment,
+  expireStaleHolds,
+  submitHeldAppointment,
   createHeldAppointment,
   createPatientProfile,
   hasCurrentAccountConsent,
@@ -394,9 +399,18 @@ export const appRouter = router({
         ],
       })
     ),
-    agenda: roleProcedure("doctor", "health_professional").query(({ ctx }) =>
-      listAppointmentsForProfessional(ctx.supabase, ctx.user.id)
+    agenda: roleProcedure("doctor", "health_professional").query(
+      async ({ ctx }) => {
+        await expireStaleHolds(ctx.supabase);
+        return listAppointmentsForProfessional(ctx.supabase, ctx.user.id);
+      }
     ),
+    completeAppointment: roleProcedure("doctor", "health_professional")
+      .input(z.object({ appointmentId: z.string().uuid() }))
+      .mutation(async ({ ctx, input }) => {
+        await completeAppointment(ctx.supabase, input.appointmentId, false);
+        return { success: true };
+      }),
   }),
 
   operator: router({
@@ -416,12 +430,60 @@ export const appRouter = router({
     })),
     clinicAgenda: roleProcedure("receptionist", "clinic_admin", "global_admin")
       .input(z.object({ clinicId: z.string().uuid().optional() }).optional())
-      .query(({ ctx, input }) =>
-        listAllAppointments(
+      .query(async ({ ctx, input }) => {
+        await expireStaleHolds(ctx.supabase);
+        return listAllAppointments(
           ctx.supabase,
           ctx.user.role === "global_admin" ? input?.clinicId : ctx.user.clinicId
+        );
+      }),
+    confirmAppointment: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
+      .input(z.object({ appointmentId: z.string().uuid() }))
+      .mutation(async ({ ctx, input }) => {
+        await confirmAppointment(ctx.supabase, input.appointmentId);
+        return { success: true };
+      }),
+    cancelAppointment: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
+      .input(
+        z.object({
+          appointmentId: z.string().uuid(),
+          reason: z.string().trim().min(2).max(500),
+        })
+      )
+      .mutation(({ ctx, input }) =>
+        cancelAppointmentByStaff(
+          ctx.supabase,
+          input.appointmentId,
+          input.reason
         )
       ),
+    completeAppointment: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
+      .input(
+        z.object({
+          appointmentId: z.string().uuid(),
+          paymentReceived: z.boolean().default(false),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        await completeAppointment(
+          ctx.supabase,
+          input.appointmentId,
+          input.paymentReceived
+        );
+        return { success: true };
+      }),
     pendingAppointmentChanges: roleProcedure(
       "receptionist",
       "clinic_admin",
@@ -496,9 +558,15 @@ export const appRouter = router({
           input.modality
         )
       ),
-    myAppointments: roleProcedure("patient").query(({ ctx }) =>
-      listPatientAppointmentsWithDetails(ctx.supabase, ctx.user.id)
-    ),
+    myAppointments: roleProcedure("patient").query(async ({ ctx }) => {
+      await expireStaleHolds(ctx.supabase);
+      return listPatientAppointmentsWithDetails(ctx.supabase, ctx.user.id);
+    }),
+    submitHeld: roleProcedure("patient")
+      .input(z.object({ appointmentId: z.string().uuid() }))
+      .mutation(({ ctx, input }) =>
+        submitHeldAppointment(ctx.supabase, input.appointmentId)
+      ),
     appointmentDocuments: roleProcedure("patient")
       .input(z.object({ appointmentId: z.string().uuid() }))
       .query(({ ctx, input }) =>

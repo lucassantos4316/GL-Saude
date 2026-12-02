@@ -59,11 +59,21 @@ export async function updateUserProfile(
   return data ? toUser(data) : null;
 }
 
+/**
+ * Colunas públicas de um profissional. user_id (id da conta no Auth) não é
+ * exposto: visitantes não têm permissão de leitura nessa coluna.
+ */
+export const PUBLIC_PROFESSIONAL_COLUMNS =
+  "id, clinic_id, display_name, specialty, crm, rating, consultation_price, active, created_at, photo_url, bio, is_demo" as const;
+
 export async function listProfessionals(
   supabase: RequestSupabase,
   filters?: { specialty?: string; clinicId?: string }
 ) {
-  let query = supabase.from("professionals").select("*").eq("active", true);
+  let query = supabase
+    .from("professionals")
+    .select(PUBLIC_PROFESSIONAL_COLUMNS)
+    .eq("active", true);
   if (filters?.specialty) query = query.eq("specialty", filters.specialty);
   if (filters?.clinicId) query = query.eq("clinic_id", filters.clinicId);
   const { data, error } = await query.order("specialty");
@@ -142,7 +152,10 @@ export async function listPatientAppointmentsWithDetails(
     requestsResult,
     historyResult,
   ] = await Promise.all([
-    supabase.from("professionals").select("*").in("id", professionalIds),
+    supabase
+      .from("professionals")
+      .select(PUBLIC_PROFESSIONAL_COLUMNS)
+      .in("id", professionalIds),
     supabase.from("clinics").select("*").in("id", clinicIds),
     supabase.from("payments").select("*").in("appointment_id", appointmentIds),
     supabase
@@ -509,6 +522,49 @@ export async function completeAppointment(
   if (error) throw toTRPCError(error);
 }
 
+type PatientSummary = {
+  patient_name: string | null;
+  patient_birth_date: string | null;
+  patient_phone: string | null;
+};
+
+/**
+ * Anexa nome (e, para a equipe, telefone) do paciente a cada agendamento.
+ * A função SQL só devolve dados de agendamentos que o usuário pode gerenciar
+ * ou atende; os demais ficam sem nome.
+ */
+async function withPatientSummaries<T extends { id: string }>(
+  supabase: RequestSupabase,
+  appointments: T[]
+): Promise<(T & PatientSummary)[]> {
+  const empty: PatientSummary = {
+    patient_name: null,
+    patient_birth_date: null,
+    patient_phone: null,
+  };
+  if (!appointments.length) return [];
+  const summaries = new Map<string, PatientSummary>();
+  for (let index = 0; index < appointments.length; index += 500) {
+    const ids = appointments.slice(index, index + 500).map(item => item.id);
+    const { data, error } = await supabase.rpc(
+      "get_appointment_patient_summaries",
+      { p_appointment_ids: ids }
+    );
+    if (error) throw toTRPCError(error);
+    for (const row of data ?? []) {
+      summaries.set(row.appointment_id, {
+        patient_name: row.patient_name,
+        patient_birth_date: row.patient_birth_date,
+        patient_phone: row.patient_phone,
+      });
+    }
+  }
+  return appointments.map(item => ({
+    ...item,
+    ...(summaries.get(item.id) ?? empty),
+  }));
+}
+
 export async function listAppointmentsForProfessional(
   supabase: RequestSupabase,
   userId: string
@@ -529,7 +585,7 @@ export async function listAppointmentsForProfessional(
     )
     .order("starts_at", { ascending: true });
   if (error) throw toTRPCError(error);
-  return data;
+  return withPatientSummaries(supabase, data);
 }
 
 export async function listAllAppointments(
@@ -540,5 +596,5 @@ export async function listAllAppointments(
   if (clinicId) query = query.eq("clinic_id", clinicId);
   const { data, error } = await query.order("starts_at", { ascending: true });
   if (error) throw toTRPCError(error);
-  return data;
+  return withPatientSummaries(supabase, data);
 }

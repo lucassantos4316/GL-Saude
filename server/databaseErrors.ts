@@ -87,7 +87,11 @@ const KNOWN_MESSAGES: Record<string, string> = {
   "Appointments cannot be completed before they start":
     "O atendimento só pode ser concluído após o horário de início.",
   "Adult dependents require their own email for consent verification":
-    "Dependentes adultos precisam de um e-mail próprio para autorização.",
+    "Dependentes adultos precisam de um e-mail próprio, diferente do e-mail da conta.",
+  "An adult dependent cannot be changed to a minor":
+    "A data de nascimento de um dependente adulto não pode ser alterada para a de um menor.",
+  "Too many appointments requested":
+    "Muitos agendamentos solicitados de uma vez.",
 };
 
 const FALLBACK_BY_CODE: Record<

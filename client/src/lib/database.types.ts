@@ -816,6 +816,27 @@ export type Database = {
         };
         Returns: undefined;
       };
+      get_appointment_patient_summaries: {
+        Args: { p_appointment_ids: string[] };
+        Returns: {
+          appointment_id: string;
+          patient_name: string | null;
+          patient_birth_date: string | null;
+          patient_phone: string | null;
+        }[];
+      };
+      is_global_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      is_clinic_admin: {
+        Args: { p_clinic_id: string };
+        Returns: boolean;
+      };
+      is_assigned_professional: {
+        Args: { p_professional_id: string };
+        Returns: boolean;
+      };
       expire_stale_holds: {
         Args: Record<string, never>;
         Returns: number;

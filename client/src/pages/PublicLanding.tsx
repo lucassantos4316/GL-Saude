@@ -1,3 +1,4 @@
+import type { PublicProfessional } from "@/lib/supabaseTypes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,7 +40,7 @@ import { useEffect, useMemo, useState } from "react";
 
 type Clinic = ClinicCatalogEntry;
 type BookingKind = "consultation" | "exam";
-type Professional = Database["public"]["Tables"]["professionals"]["Row"];
+type Professional = PublicProfessional;
 
 const faq = [
   {

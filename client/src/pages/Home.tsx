@@ -1449,6 +1449,23 @@ function WorkspacePanel({ role, active }: { role: Role; active: string }) {
                     timeStyle: "short",
                   })}
                 </p>
+                <p className="mt-1 truncate text-sm font-medium text-slate-800">
+                  {item.patient_name ?? "Paciente não identificado"}
+                  {item.patient_phone ? (
+                    <span className="font-normal text-slate-600">
+                      {" · "}
+                      <a
+                        className="underline-offset-2 hover:underline"
+                        href={`tel:+55${item.patient_phone}`}
+                      >
+                        {item.patient_phone.replace(
+                          /^(\d{2})(\d{5})(\d{4})$/,
+                          "($1) $2-$3"
+                        )}
+                      </a>
+                    </span>
+                  ) : null}
+                </p>
                 <p className="mt-1 text-sm text-slate-600">
                   {item.kind === "consultation" ? "Consulta" : "Exame"}
                   {" · "}

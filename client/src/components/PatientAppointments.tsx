@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { appointmentStatusLabel } from "@/lib/appointmentStatus";
 import { trpc } from "@/lib/trpc";
-import type { Tables } from "@/lib/supabaseTypes";
+import type { PublicProfessional, Tables } from "@/lib/supabaseTypes";
 import {
   CalendarClock,
   ChevronDown,
@@ -23,7 +23,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type Appointment = Tables<"appointments"> & {
-  professional: Tables<"professionals"> | null;
+  professional: PublicProfessional | null;
   clinic: Tables<"clinics"> | null;
   payments: Tables<"payments">[];
   changeRequests: Tables<"appointment_change_requests">[];

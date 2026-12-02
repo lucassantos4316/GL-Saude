@@ -3,9 +3,9 @@ import express from "express";
 import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
+import { createRateLimiter, securityHeaders } from "./security";
 import { serveStatic, setupVite } from "./vite";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -28,13 +28,26 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
+  const isProduction = process.env.NODE_ENV === "production";
   const app = express();
   const server = createServer(app);
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
-  registerStorageProxy(app);
+
+  app.disable("x-powered-by");
+  // Atrás de um proxy reverso (Render, Railway, Nginx…), defina TRUST_PROXY
+  // com o número de proxies para que req.ip reflita o IP real do cliente.
+  const trustProxy = Number(process.env.TRUST_PROXY ?? 0);
+  if (trustProxy > 0) app.set("trust proxy", trustProxy);
+
+  app.use(securityHeaders(isProduction));
+  // A API só recebe JSON pequeno (formulários); 1 MB é folga suficiente.
+  app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ limit: "1mb", extended: true }));
   app.use(
     "/api/trpc",
+    createRateLimiter({
+      windowMs: 60_000,
+      max: Number(process.env.API_RATE_LIMIT_PER_MINUTE ?? 300),
+    }),
     createExpressMiddleware({
       router: appRouter,
       createContext,

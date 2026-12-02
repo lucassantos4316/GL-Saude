@@ -1,3 +1,4 @@
+import type { PublicProfessional } from "@/lib/supabaseTypes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -5,7 +6,7 @@ import type { ClinicCatalogEntry } from "@/lib/clinicCatalog";
 import type { Database } from "@/lib/database.types";
 import { ArrowRight, Building2, MapPin } from "lucide-react";
 
-type Professional = Database["public"]["Tables"]["professionals"]["Row"];
+type Professional = PublicProfessional;
 
 const portraitFallbacks = [
   "/images/doctors/doctor-1.jpg",

@@ -1,3 +1,4 @@
+import type { PublicProfessional } from "@/lib/supabaseTypes";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,7 @@ type Clinic = Pick<
   | "logo_url"
   | "operating_info"
 >;
-type Professional = Database["public"]["Tables"]["professionals"]["Row"];
+type Professional = PublicProfessional;
 type BookingKind = "consultation" | "exam";
 type Modality = "in_person" | "telehealth";
 type CoverageType = "private" | "insurance";

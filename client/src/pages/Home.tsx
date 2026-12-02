@@ -11,9 +11,12 @@ import AdultAuthorizationReview from "@/components/AdultAuthorizationReview";
 import AppointmentChangeRequests from "@/components/AppointmentChangeRequests";
 import ClinicBookingSettings from "@/components/ClinicBookingSettings";
 import SupabaseLogin from "@/components/SupabaseLogin";
-import { StaffAppointmentActions } from "@/components/StaffAppointmentActions";
+import { StaffAgenda } from "@/components/staff/StaffAgenda";
+import { DoctorPatients } from "@/components/staff/DoctorPatients";
+import { AppointmentReports } from "@/components/staff/AppointmentReports";
+import { StaffBooking } from "@/components/staff/StaffBooking";
+import { ClinicTeamManager } from "@/components/staff/ClinicTeamManager";
 import PublicLanding from "@/pages/PublicLanding";
-import { appointmentStatusLabel } from "@/lib/appointmentStatus";
 import { trpc } from "@/lib/trpc";
 import { ProfileNavigation, ProfilePage } from "@/components/ProfilePages";
 import type { ProfileSection } from "@/components/ProfilePages";
@@ -371,13 +374,14 @@ function Shell({
             { id: "overview", label: "Visão geral", icon: LayoutDashboard },
             { id: "agenda", label: "Minha agenda", icon: CalendarDays },
             { id: "patients", label: "Pacientes", icon: Users },
+            { id: "reports", label: "Relatórios", icon: FileText },
             { id: "profile", label: "Meu perfil", icon: UserRound },
           ]
         : [
             { id: "overview", label: "Visão geral", icon: LayoutDashboard },
             { id: "agenda", label: "Agenda da clínica", icon: CalendarDays },
             { id: "requests", label: "Solicitações", icon: Bell },
-            { id: "schedule", label: "Novo agendamento", icon: UserRound },
+            { id: "schedule", label: "Agendar para paciente", icon: UserRound },
             { id: "reports", label: "Relatórios", icon: FileText },
             { id: "profile", label: "Meu perfil", icon: UserRound },
             ...(isAdmin
@@ -396,6 +400,7 @@ function Shell({
                     label: "Configurar agendamentos",
                     icon: Building2,
                   },
+                  { id: "team", label: "Equipe", icon: Users },
                 ]
               : []),
           ];
@@ -1339,172 +1344,52 @@ function Booking({ onDone }: { onDone: () => void }) {
 }
 
 
-function WorkspacePanel({ role, active }: { role: Role; active: string }) {
-  const doctorAgenda = trpc.doctor.agenda.useQuery(undefined, {
-    enabled: role === "doctor" && active === "agenda",
-  });
-  const operatorAgenda = trpc.operator.clinicAgenda.useQuery(undefined, {
-    enabled: role === "operator" && active === "agenda",
-  });
-  const agendaQuery = role === "doctor" ? doctorAgenda : operatorAgenda;
-  const panel =
-    active === "agenda"
-      ? {
-          title: role === "doctor" ? "Minha agenda" : "Agenda da clínica",
-          description:
-            role === "doctor"
-              ? "Organize consultas do dia e da semana."
-              : "Acompanhe a operação da clínica e os horários disponíveis.",
-        }
-      : active === "patients"
-        ? {
-            title: "Meus pacientes",
-            description: "Consulte a lista de pacientes.",
-          }
-        : active === "reports"
-          ? {
-              title: "Relatórios",
-              description: "Gere indicadores operacionais da clínica.",
-            }
-          : {
-              title: "Agendamento em nome do paciente",
-              description: "Registre o atendimento solicitado pelo paciente.",
-            };
+function WorkspacePanel({
+  role,
+  active,
+  selectedUnit,
+  isAdmin,
+  canManageBooking,
+  go,
+}: {
+  role: Role;
+  active: string;
+  selectedUnit: HealthcareUnit | null;
+  isAdmin: boolean;
+  canManageBooking: boolean;
+  go: (section: string) => void;
+}) {
+  const staffRole = role === "doctor" ? "doctor" : "operator";
+  const clinicId = selectedUnit?.id;
+  if (active === "agenda") {
+    return <StaffAgenda role={staffRole} clinicId={clinicId} />;
+  }
+  if (active === "patients" && role === "doctor") {
+    return <DoctorPatients />;
+  }
+  if (active === "reports") {
+    return <AppointmentReports role={staffRole} clinicId={clinicId} />;
+  }
   if (active === "schedule" && role === "operator") {
     return (
-      <div className="space-y-5">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">{panel.title}</h2>
-          <p className="mt-2 text-slate-600">{panel.description}</p>
-        </div>
-        <Card className="border-0 shadow-sm">
-          <CardContent className="p-6 text-sm text-slate-600">
-            Reservas em nome de pacientes ainda não estão habilitadas. A criação
-            de reservas está disponível para pacientes autenticados; não foi
-            criada nenhuma reserva por esta tela.
-          </CardContent>
-        </Card>
-      </div>
+      <StaffBooking clinicId={clinicId} onViewAgenda={() => go("agenda")} />
     );
   }
-  if (active === "patients" || active === "reports") {
+  if (active === "team" && canManageBooking) {
     return (
-      <div className="space-y-5">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">{panel.title}</h2>
-          <p className="mt-2 text-slate-600">{panel.description}</p>
-        </div>
-        <Card className="border-0 shadow-sm">
-          <CardContent className="p-6 text-sm text-slate-600">
-            {active === "patients"
-              ? "A lista será exibida quando o vínculo clínico e as permissões de acesso a pacientes forem configurados."
-              : "Os relatórios aparecerão após a configuração das consultas e métricas persistidas no Supabase."}
-          </CardContent>
-        </Card>
-      </div>
+      <ClinicTeamManager
+        clinicId={clinicId}
+        clinicName={selectedUnit?.name}
+        isGlobalAdmin={isAdmin}
+      />
     );
   }
-  const view = (
+  return (
     <Card className="border-0 shadow-sm">
-      <CardContent className="space-y-3 p-6">
-        {agendaQuery.isError && (
-          <div
-            className="flex flex-col gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
-            role="alert"
-          >
-            <span>Não foi possível carregar a agenda.</span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={agendaQuery.isFetching}
-              onClick={() => void agendaQuery.refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        )}
-        {agendaQuery.isLoading && (
-          <p className="text-sm text-slate-600">Carregando agenda…</p>
-        )}
-        {!agendaQuery.isLoading &&
-          !agendaQuery.isError &&
-          !agendaQuery.data?.length && (
-            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-              Nenhum agendamento encontrado para este perfil.
-            </p>
-          )}
-        {agendaQuery.data?.map(item => (
-          <div
-            key={item.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/10 text-[#2563EB]">
-                <CalendarDays className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  {new Date(item.starts_at).toLocaleString("pt-BR", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </p>
-                <p className="mt-1 truncate text-sm font-medium text-slate-800">
-                  {item.patient_name ?? "Paciente não identificado"}
-                  {item.patient_phone ? (
-                    <span className="font-normal text-slate-600">
-                      {" · "}
-                      <a
-                        className="underline-offset-2 hover:underline"
-                        href={`tel:+55${item.patient_phone}`}
-                      >
-                        {item.patient_phone.replace(
-                          /^(\d{2})(\d{5})(\d{4})$/,
-                          "($1) $2-$3"
-                        )}
-                      </a>
-                    </span>
-                  ) : null}
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  {item.kind === "consultation" ? "Consulta" : "Exame"}
-                  {" · "}
-                  {item.modality === "telehealth"
-                    ? "Teleconsulta"
-                    : "Presencial"}
-                  {" · "}
-                  {item.coverage_type === "insurance"
-                    ? "Convênio"
-                    : "Particular"}
-                </p>
-              </div>
-            </div>
-            <Badge
-              variant="outline"
-              className="border-slate-200 text-slate-600"
-            >
-              {appointmentStatusLabel(item.status)}
-            </Badge>
-            <StaffAppointmentActions
-              appointment={item}
-              role={role === "doctor" ? "doctor" : "operator"}
-            />
-          </div>
-        ))}
+      <CardContent className="p-6 text-sm text-slate-600">
+        Esta seção não está disponível para o seu perfil.
       </CardContent>
     </Card>
-  );
-  return (
-    <div className="space-y-7">
-      <div>
-        <p className="mb-2 text-sm font-medium text-[#2563EB]">
-          {roleLabels[role]}
-        </p>
-        <h2 className="text-3xl font-bold tracking-tight">{panel.title}</h2>
-        <p className="mt-2 text-slate-600">{panel.description}</p>
-      </div>
-      {view}
-    </div>
   );
 }
 
@@ -1680,7 +1565,14 @@ function AppContent({
   ) : content === "requests" && (role === "operator" || isAdmin) ? (
     <AppointmentChangeRequests />
   ) : (
-    <WorkspacePanel role={role} active={content} />
+    <WorkspacePanel
+      role={role}
+      active={content}
+      selectedUnit={selectedUnit}
+      isAdmin={isAdmin}
+      canManageBooking={canManageBooking}
+      go={setActive}
+    />
   );
 
   return (

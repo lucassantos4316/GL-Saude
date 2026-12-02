@@ -1,4 +1,5 @@
 import { systemRouter } from "./_core/systemRouter";
+import { staffRouter } from "./staffRouter";
 import {
   assertProfileExists,
   protectedProcedure,
@@ -253,6 +254,7 @@ function assertAdultConsentEmail(
 
 export const appRouter = router({
   system: systemRouter,
+  staff: staffRouter,
   auth: router({
     me: publicProcedure.query(({ ctx }) => {
       // Faz o cliente exibir a tela "Não foi possível carregar seu perfil"
@@ -540,7 +542,12 @@ export const appRouter = router({
           .optional()
       )
       .query(({ ctx, input }) => listProfessionals(ctx.supabase, input)),
-    availability: roleProcedure("patient")
+    availability: roleProcedure(
+      "patient",
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
       .input(
         z.object({
           professionalId: z.string().uuid(),

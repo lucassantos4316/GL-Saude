@@ -86,6 +86,30 @@ const KNOWN_MESSAGES: Record<string, string> = {
     "Somente agendamentos confirmados podem ser concluídos.",
   "Appointments cannot be completed before they start":
     "O atendimento só pode ser concluído após o horário de início.",
+  "Report range must be between 1 and 367 days":
+    "O período do relatório deve ter no máximo 1 ano.",
+  "Clinic administrator authorization is required":
+    "Esta ação é restrita à administração da clínica.",
+  "Unsupported team role": "Papel de equipe inválido.",
+  "Only global administrators can appoint clinic administrators":
+    "Somente o administrador geral pode nomear administradores de clínica.",
+  "No account was found for this email":
+    "Nenhuma conta encontrada com este e-mail. Peça para a pessoa criar a conta primeiro.",
+  "You cannot change your own role": "Você não pode alterar o seu próprio papel.",
+  "Global administrators cannot be changed here":
+    "Administradores gerais não podem ser alterados por aqui.",
+  "This account already belongs to another clinic team":
+    "Esta conta já faz parte da equipe de outra clínica.",
+  "Team member not found for this clinic":
+    "Membro da equipe não encontrado nesta clínica.",
+  "Team member must be a doctor or health professional of this clinic":
+    "O membro precisa ser médico ou profissional de saúde desta clínica.",
+  "Provide name, specialty, registration and price":
+    "Informe nome, especialidade, registro profissional e valor da consulta.",
+  "Only global administrators can create clinics":
+    "Somente o administrador geral pode cadastrar clínicas.",
+  "Provide the clinic name": "Informe o nome da clínica.",
+  "Unsupported timezone": "Fuso horário inválido.",
   "Adult dependents require their own email for consent verification":
     "Dependentes adultos precisam de um e-mail próprio, diferente do e-mail da conta.",
   "An adult dependent cannot be changed to a minor":

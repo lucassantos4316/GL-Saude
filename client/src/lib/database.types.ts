@@ -837,6 +837,76 @@ export type Database = {
         Args: { p_professional_id: string };
         Returns: boolean;
       };
+      find_patient_profiles_by_cpf: {
+        Args: { p_cpf: string };
+        Returns: {
+          patient_profile_id: string;
+          full_name: string;
+          birth_date: string | null;
+          is_self: boolean;
+          bookable: boolean;
+        }[];
+      };
+      create_appointment_by_staff: {
+        Args: {
+          p_professional_id: string;
+          p_starts_at: string;
+          p_ends_at: string;
+          p_patient_profile_id: string;
+          p_modality: "in_person" | "telehealth";
+          p_coverage_type: "private" | "insurance";
+          p_insurance_plan_id: string | null;
+          p_insurance_member_number: string | null;
+        };
+        Returns: string;
+      };
+      get_appointment_report: {
+        Args: { p_clinic_id: string | null; p_from: string; p_to: string };
+        Returns: Json;
+      };
+      list_clinic_team: {
+        Args: { p_clinic_id: string };
+        Returns: {
+          user_id: string;
+          name: string | null;
+          email: string | null;
+          role: string;
+          professional_id: string | null;
+          professional_display_name: string | null;
+          professional_specialty: string | null;
+          professional_active: boolean | null;
+        }[];
+      };
+      assign_clinic_role: {
+        Args: { p_email: string; p_role: string; p_clinic_id: string };
+        Returns: string;
+      };
+      remove_clinic_member: {
+        Args: { p_user_id: string; p_clinic_id: string };
+        Returns: undefined;
+      };
+      upsert_clinic_professional: {
+        Args: {
+          p_user_id: string;
+          p_clinic_id: string;
+          p_display_name: string;
+          p_specialty: string;
+          p_crm: string;
+          p_consultation_price: number;
+          p_bio: string | null;
+        };
+        Returns: string;
+      };
+      create_clinic: {
+        Args: {
+          p_name: string;
+          p_city: string | null;
+          p_address: string | null;
+          p_phone: string | null;
+          p_timezone: string;
+        };
+        Returns: string;
+      };
       expire_stale_holds: {
         Args: Record<string, never>;
         Returns: number;

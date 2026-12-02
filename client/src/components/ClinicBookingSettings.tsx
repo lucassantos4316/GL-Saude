@@ -258,6 +258,7 @@ export default function ClinicBookingSettings({
     // Captura o formulário antes do await: o React zera currentTarget após o dispatch.
     const form = event.currentTarget;
     const data = new FormData(form);
+    const modality = String(data.get("modality")) as Modality;
     const { error } = await supabase.from("professional_schedules").insert({
       professional_id: professional.id,
       clinic_id: clinicId,
@@ -266,7 +267,7 @@ export default function ClinicBookingSettings({
       ends_at: String(data.get("ends_at")),
       slot_duration_minutes: Number(data.get("duration")),
       effective_from: String(data.get("effective_from")),
-      modality: String(data.get("modality")) as Modality,
+      modality,
     });
     if (error) {
       console.error("[ClinicBookingSettings] Could not add schedule:", error);
@@ -274,6 +275,27 @@ export default function ClinicBookingSettings({
         "Não foi possível salvar o horário. Confira início, fim e duração."
       );
       return;
+    }
+    // Um horário só aparece para o paciente se a modalidade estiver ativa.
+    const { error: modalityError } = await supabase
+      .from("professional_modalities")
+      .upsert(
+        {
+          professional_id: professional.id,
+          clinic_id: professional.clinic_id,
+          modality,
+          active: true,
+        },
+        { onConflict: "professional_id,modality" }
+      );
+    if (modalityError) {
+      console.error(
+        "[ClinicBookingSettings] Could not enable modality:",
+        modalityError
+      );
+      toast.warning(
+        "Horário salvo, mas não foi possível habilitar a modalidade. Ative-a manualmente."
+      );
     }
     form.reset();
     toast.success("Horário de atendimento cadastrado.");

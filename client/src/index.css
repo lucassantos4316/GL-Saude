@@ -72,10 +72,12 @@ button {
     border-color 160ms ease,
     box-shadow 160ms ease;
 }
-button[class*="bg-[#2563EB]"] {
+/* ~= casa só a classe sólida; *= também pegava fundos claros como bg-[#2563EB]/5
+   e deixava o texto branco sobre fundo quase branco. */
+button[class~="bg-[#2563EB]"] {
   color: #ffffff;
 }
-button[class*="bg-[#2563EB]"]:hover:not(:disabled) {
+button[class~="bg-[#2563EB]"]:hover:not(:disabled) {
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.16);
 }
 button:active:not(:disabled) {

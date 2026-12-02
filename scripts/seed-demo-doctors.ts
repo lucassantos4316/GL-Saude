@@ -38,6 +38,28 @@ const doctors = [
     consultationPrice: 300,
     photoUrl: "/images/doctors/doctor-3.jpg",
   },
+  {
+    name: "Dra. Helena Duarte",
+    email: "demo-pediatria@glsaude.example.invalid",
+    specialty: "Pediatria",
+    specialtyDescription:
+      "Acompanhamento da saúde, do crescimento e do desenvolvimento de crianças e adolescentes.",
+    crm: "CRM-MS 00004",
+    bio: "Acompanha o desenvolvimento infantil com orientação próxima às famílias.",
+    consultationPrice: 220,
+    photoUrl: null,
+  },
+  {
+    name: "Dr. Thiago Ramos",
+    email: "demo-clinica-geral@glsaude.example.invalid",
+    specialty: "Clínica geral",
+    specialtyDescription:
+      "Atendimento inicial, prevenção e acompanhamento de condições de saúde do adulto.",
+    crm: "CRM-MS 00005",
+    bio: "Realiza avaliações clínicas completas, prevenção e encaminhamentos quando necessário.",
+    consultationPrice: 180,
+    photoUrl: null,
+  },
 ] as const;
 
 const scheduleTemplate = [1, 2, 3, 4, 5].flatMap(weekday => [
@@ -55,7 +77,18 @@ const scheduleTemplate = [1, 2, 3, 4, 5].flatMap(weekday => [
     slot_duration_minutes: 30,
     modality: "in_person" as const,
   },
+  {
+    weekday,
+    starts_at: "17:00",
+    ends_at: "19:00",
+    slot_duration_minutes: 30,
+    modality: "telehealth" as const,
+  },
 ]);
+
+// Sem uma linha ativa em professional_modalities, os horários existem mas não
+// aparecem para o paciente.
+const demoModalities = ["in_person", "telehealth"] as const;
 
 async function seedDemoDoctors() {
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -153,6 +186,19 @@ async function seedDemoDoctors() {
       .select("id")
       .single();
     if (professionalError) throw professionalError;
+
+    const { error: modalitiesError } = await supabase
+      .from("professional_modalities")
+      .upsert(
+        demoModalities.map(modality => ({
+          professional_id: professional.id,
+          clinic_id: clinicId,
+          modality,
+          active: true,
+        })),
+        { onConflict: "professional_id,modality" }
+      );
+    if (modalitiesError) throw modalitiesError;
 
     const { data: schedules, error: schedulesError } = await supabase
       .from("professional_schedules")

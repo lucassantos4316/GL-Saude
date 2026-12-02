@@ -21,6 +21,10 @@ export type Database = {
           id: string;
           name: string;
           city: string | null;
+          address: string | null;
+          phone: string | null;
+          logo_url: string | null;
+          operating_info: string | null;
           timezone: string;
           created_at: string;
         },
@@ -28,6 +32,10 @@ export type Database = {
           id?: string;
           name: string;
           city?: string | null;
+          address?: string | null;
+          phone?: string | null;
+          logo_url?: string | null;
+          operating_info?: string | null;
           timezone?: string;
           created_at?: string;
         },
@@ -35,7 +43,31 @@ export type Database = {
           id?: string;
           name?: string;
           city?: string | null;
+          address?: string | null;
+          phone?: string | null;
+          logo_url?: string | null;
+          operating_info?: string | null;
           timezone?: string;
+          created_at?: string;
+        }
+      >;
+      medical_specialties: Table<
+        {
+          id: string;
+          name: string;
+          active: boolean;
+          created_at: string;
+        },
+        {
+          id?: string;
+          name: string;
+          active?: boolean;
+          created_at?: string;
+        },
+        {
+          id?: string;
+          name?: string;
+          active?: boolean;
           created_at?: string;
         }
       >;
@@ -44,7 +76,13 @@ export type Database = {
           id: string;
           name: string | null;
           email: string | null;
-          role: "patient" | "doctor" | "operator" | "admin";
+          role:
+            | "patient"
+            | "doctor"
+            | "health_professional"
+            | "receptionist"
+            | "clinic_admin"
+            | "global_admin";
           clinic_id: string | null;
           created_at: string;
           updated_at: string;
@@ -54,7 +92,13 @@ export type Database = {
           id: string;
           name?: string | null;
           email?: string | null;
-          role?: "patient" | "doctor" | "operator" | "admin";
+          role?:
+            | "patient"
+            | "doctor"
+            | "health_professional"
+            | "receptionist"
+            | "clinic_admin"
+            | "global_admin";
           clinic_id?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -64,7 +108,13 @@ export type Database = {
           id?: string;
           name?: string | null;
           email?: string | null;
-          role?: "patient" | "doctor" | "operator" | "admin";
+          role?:
+            | "patient"
+            | "doctor"
+            | "health_professional"
+            | "receptionist"
+            | "clinic_admin"
+            | "global_admin";
           clinic_id?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -80,6 +130,7 @@ export type Database = {
           cpf: string | null;
           birth_date: string | null;
           phone: string | null;
+          sex: "female" | "male" | "intersex" | "unspecified" | null;
           relationship: string;
           consent_email: string | null;
           legal_guardian_confirmed: boolean;
@@ -110,6 +161,7 @@ export type Database = {
           cpf?: string | null;
           birth_date?: string | null;
           phone?: string | null;
+          sex?: "female" | "male" | "intersex" | "unspecified" | null;
           relationship?: string;
           consent_email?: string | null;
           legal_guardian_confirmed?: boolean;
@@ -140,6 +192,7 @@ export type Database = {
           cpf?: string | null;
           birth_date?: string | null;
           phone?: string | null;
+          sex?: "female" | "male" | "intersex" | "unspecified" | null;
           relationship?: string;
           consent_email?: string | null;
           legal_guardian_confirmed?: boolean;
@@ -199,6 +252,9 @@ export type Database = {
           crm: string;
           rating: number;
           consultation_price: number;
+          photo_url: string | null;
+          bio: string | null;
+          is_demo: boolean;
           active: boolean;
           created_at: string;
         },
@@ -211,6 +267,9 @@ export type Database = {
           crm: string;
           rating?: number;
           consultation_price: number;
+          photo_url?: string | null;
+          bio?: string | null;
+          is_demo?: boolean;
           active?: boolean;
           created_at?: string;
         },
@@ -223,6 +282,9 @@ export type Database = {
           crm?: string;
           rating?: number;
           consultation_price?: number;
+          photo_url?: string | null;
+          bio?: string | null;
+          is_demo?: boolean;
           active?: boolean;
           created_at?: string;
         }
@@ -244,6 +306,10 @@ export type Database = {
             | "completed";
           starts_at: string;
           ends_at: string;
+          modality: "in_person" | "telehealth";
+          coverage_type: "private" | "insurance";
+          insurance_plan_id: string | null;
+          insurance_member_number: string | null;
           hold_expires_at: string | null;
           cancellation_policy: string | null;
           created_at: string;
@@ -264,6 +330,10 @@ export type Database = {
             | "completed";
           starts_at: string;
           ends_at: string;
+          modality?: "in_person" | "telehealth";
+          coverage_type?: "private" | "insurance";
+          insurance_plan_id?: string | null;
+          insurance_member_number?: string | null;
           hold_expires_at?: string | null;
           cancellation_policy?: string | null;
           created_at?: string;
@@ -284,6 +354,10 @@ export type Database = {
             | "completed";
           starts_at?: string;
           ends_at?: string;
+          modality?: "in_person" | "telehealth";
+          coverage_type?: "private" | "insurance";
+          insurance_plan_id?: string | null;
+          insurance_member_number?: string | null;
           hold_expires_at?: string | null;
           cancellation_policy?: string | null;
           created_at?: string;
@@ -512,6 +586,137 @@ export type Database = {
           created_at?: string;
         }
       >;
+      professional_modalities: Table<
+        {
+          id: string;
+          professional_id: string;
+          clinic_id: string;
+          modality: "in_person" | "telehealth";
+          active: boolean;
+          created_at: string;
+        },
+        {
+          id?: string;
+          professional_id: string;
+          clinic_id: string;
+          modality: "in_person" | "telehealth";
+          active?: boolean;
+          created_at?: string;
+        },
+        {
+          id?: string;
+          professional_id?: string;
+          clinic_id?: string;
+          modality?: "in_person" | "telehealth";
+          active?: boolean;
+          created_at?: string;
+        }
+      >;
+      clinic_insurance_plans: Table<
+        {
+          id: string;
+          clinic_id: string;
+          professional_id: string | null;
+          insurer_name: string;
+          plan_name: string;
+          requires_member_number: boolean;
+          active: boolean;
+          created_at: string;
+        },
+        {
+          id?: string;
+          clinic_id: string;
+          professional_id?: string | null;
+          insurer_name: string;
+          plan_name: string;
+          requires_member_number?: boolean;
+          active?: boolean;
+          created_at?: string;
+        },
+        {
+          id?: string;
+          clinic_id?: string;
+          professional_id?: string | null;
+          insurer_name?: string;
+          plan_name?: string;
+          requires_member_number?: boolean;
+          active?: boolean;
+          created_at?: string;
+        }
+      >;
+      professional_schedules: Table<
+        {
+          id: string;
+          professional_id: string;
+          clinic_id: string;
+          weekday: number;
+          starts_at: string;
+          ends_at: string;
+          slot_duration_minutes: number;
+          effective_from: string;
+          effective_until: string | null;
+          active: boolean;
+          modality: "in_person" | "telehealth";
+          created_at: string;
+        },
+        {
+          id?: string;
+          professional_id: string;
+          clinic_id: string;
+          weekday: number;
+          starts_at: string;
+          ends_at: string;
+          slot_duration_minutes: number;
+          effective_from?: string;
+          effective_until?: string | null;
+          active?: boolean;
+          modality?: "in_person" | "telehealth";
+          created_at?: string;
+        },
+        {
+          id?: string;
+          professional_id?: string;
+          clinic_id?: string;
+          weekday?: number;
+          starts_at?: string;
+          ends_at?: string;
+          slot_duration_minutes?: number;
+          effective_from?: string;
+          effective_until?: string | null;
+          active?: boolean;
+          modality?: "in_person" | "telehealth";
+          created_at?: string;
+        }
+      >;
+      professional_schedule_exceptions: Table<
+        {
+          id: string;
+          professional_id: string;
+          clinic_id: string;
+          starts_at: string;
+          ends_at: string;
+          reason: string | null;
+          created_at: string;
+        },
+        {
+          id?: string;
+          professional_id: string;
+          clinic_id: string;
+          starts_at: string;
+          ends_at: string;
+          reason?: string | null;
+          created_at?: string;
+        },
+        {
+          id?: string;
+          professional_id?: string;
+          clinic_id?: string;
+          starts_at?: string;
+          ends_at?: string;
+          reason?: string | null;
+          created_at?: string;
+        }
+      >;
     };
     Views: Record<string, never>;
     Functions: {
@@ -523,6 +728,10 @@ export type Database = {
           p_starts_at: string;
           p_ends_at: string;
           p_patient_profile_id: string;
+          p_modality: "in_person" | "telehealth";
+          p_coverage_type: "private" | "insurance";
+          p_insurance_plan_id: string | null;
+          p_insurance_member_number: string | null;
         };
         Returns: string;
       };
@@ -565,6 +774,7 @@ export type Database = {
           p_professional_id: string;
           p_from: string;
           p_to: string;
+          p_modality: "in_person" | "telehealth";
         };
         Returns: Array<{
           starts_at: string;

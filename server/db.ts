@@ -1,19 +1,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { User } from "../shared/types";
 import type { Database } from "../client/src/lib/database.types";
+import { toTRPCError } from "./databaseErrors";
 
 type RequestSupabase = SupabaseClient<Database>;
 type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 export async function hasCurrentAccountConsent(supabase: RequestSupabase) {
   const { data, error } = await supabase.rpc("has_current_account_consent");
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
 export async function recordCurrentAccountConsent(supabase: RequestSupabase) {
   const { error } = await supabase.rpc("record_current_account_consent");
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
 }
 
 function toUser(profile: ProfileRow): User {
@@ -38,7 +39,7 @@ export async function getUserProfile(
     .select("*")
     .eq("id", userId)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data ? toUser(data) : null;
 }
 
@@ -54,7 +55,7 @@ export async function updateUserProfile(
     .eq("id", userId)
     .select("*")
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data ? toUser(data) : null;
 }
 
@@ -66,22 +67,44 @@ export async function listProfessionals(
   if (filters?.specialty) query = query.eq("specialty", filters.specialty);
   if (filters?.clinicId) query = query.eq("clinic_id", filters.clinicId);
   const { data, error } = await query.order("specialty");
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
+}
+
+export async function listSpecialties(supabase: RequestSupabase) {
+  const [catalogResult, professionalResult] = await Promise.all([
+    supabase.from("medical_specialties").select("name").eq("active", true),
+    supabase.from("professionals").select("specialty").eq("active", true),
+  ]);
+  if (catalogResult.error) throw toTRPCError(catalogResult.error);
+  if (professionalResult.error) throw toTRPCError(professionalResult.error);
+
+  return Array.from(
+    new Set([
+      ...(catalogResult.data ?? []).map(specialty => specialty.name.trim()),
+      ...(professionalResult.data ?? []).map(professional =>
+        professional.specialty.trim()
+      ),
+    ])
+  )
+    .filter(Boolean)
+    .sort((left, right) => left.localeCompare(right, "pt-BR"));
 }
 
 export async function listProfessionalAvailability(
   supabase: RequestSupabase,
   professionalId: string,
   from: string,
-  to: string
+  to: string,
+  modality: "in_person" | "telehealth"
 ) {
   const { data, error } = await supabase.rpc("get_professional_availability", {
     p_professional_id: professionalId,
     p_from: from,
     p_to: to,
+    p_modality: modality,
   });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -94,7 +117,7 @@ export async function listAppointmentsForPatient(
     .select("*")
     .eq("patient_id", patientId)
     .order("starts_at", { ascending: true });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -133,11 +156,11 @@ export async function listPatientAppointmentsWithDetails(
       .order("created_at", { ascending: false }),
   ]);
 
-  if (professionalsResult.error) throw professionalsResult.error;
-  if (clinicsResult.error) throw clinicsResult.error;
-  if (paymentsResult.error) throw paymentsResult.error;
-  if (requestsResult.error) throw requestsResult.error;
-  if (historyResult.error) throw historyResult.error;
+  if (professionalsResult.error) throw toTRPCError(professionalsResult.error);
+  if (clinicsResult.error) throw toTRPCError(clinicsResult.error);
+  if (paymentsResult.error) throw toTRPCError(paymentsResult.error);
+  if (requestsResult.error) throw toTRPCError(requestsResult.error);
+  if (historyResult.error) throw toTRPCError(historyResult.error);
 
   return appointments.map(appointment => ({
     ...appointment,
@@ -169,7 +192,7 @@ export async function listClinicalDocumentsForAppointment(
     .select("*")
     .eq("appointment_id", appointmentId)
     .order("created_at", { ascending: false });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -190,7 +213,7 @@ export async function requestAppointmentChange(
     p_starts_at: input.startsAt?.toISOString() ?? null,
     p_ends_at: input.endsAt?.toISOString() ?? null,
   });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -202,7 +225,7 @@ export async function listPendingAppointmentChangeRequests(
     .select("*")
     .eq("status", "pending")
     .order("created_at");
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -217,7 +240,7 @@ export async function resolveAppointmentChangeRequest(
     p_approve: approve,
     p_resolution_note: resolutionNote,
   });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
 }
 
 export async function listPatientProfiles(
@@ -231,7 +254,7 @@ export async function listPatientProfiles(
     .eq("active", true)
     .order("is_self", { ascending: false })
     .order("created_at");
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -242,7 +265,15 @@ export async function updateSelfPatientProfile(
     fullName: string;
     cpf: string;
     birthDate: string;
-    phone: string | null;
+    phone: string;
+    sex: "female" | "male" | "intersex" | "unspecified" | null;
+    postalCode: string;
+    street: string;
+    streetNumber: string;
+    complement: string | null;
+    district: string;
+    city: string;
+    state: string;
   }
 ) {
   const { data, error } = await supabase
@@ -252,13 +283,21 @@ export async function updateSelfPatientProfile(
       cpf: input.cpf,
       birth_date: input.birthDate,
       phone: input.phone,
+      sex: input.sex,
+      postal_code: input.postalCode,
+      street: input.street,
+      street_number: input.streetNumber,
+      complement: input.complement,
+      district: input.district,
+      city: input.city,
+      state: input.state,
     })
     .eq("owner_user_id", ownerUserId)
     .eq("is_self", true)
     .eq("active", true)
     .select("*")
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -290,7 +329,7 @@ export async function createPatientProfile(
     })
     .select("*")
     .single();
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -325,7 +364,7 @@ export async function updatePatientProfile(
     .eq("active", true)
     .select("*")
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -343,7 +382,7 @@ export async function archivePatientProfile(
     .eq("active", true)
     .select("id")
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return Boolean(data);
 }
 
@@ -354,12 +393,12 @@ export async function verifyAdultDependent(
   const { error } = await supabase.rpc("verify_adult_dependent", {
     p_patient_profile_id: profileId,
   });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
 }
 
 export async function listPendingAdultDependents(supabase: RequestSupabase) {
   const { data, error } = await supabase.rpc("list_pending_adult_dependents");
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -372,6 +411,10 @@ export async function createHeldAppointment(
     startsAt: Date;
     endsAt: Date;
     patientProfileId: string;
+    modality: "in_person" | "telehealth";
+    coverageType: "private" | "insurance";
+    insurancePlanId: string | null;
+    insuranceMemberNumber: string | null;
   }
 ) {
   const { data, error } = await supabase.rpc("create_held_appointment", {
@@ -381,8 +424,12 @@ export async function createHeldAppointment(
     p_starts_at: input.startsAt.toISOString(),
     p_ends_at: input.endsAt.toISOString(),
     p_patient_profile_id: input.patientProfileId,
+    p_modality: input.modality,
+    p_coverage_type: input.coverageType,
+    p_insurance_plan_id: input.insurancePlanId,
+    p_insurance_member_number: input.insuranceMemberNumber,
   });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -401,19 +448,8 @@ export async function updateHeldAppointment(
     p_starts_at: changes.startsAt.toISOString(),
     p_ends_at: changes.endsAt.toISOString(),
   });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
-}
-
-export async function deleteHeldAppointment(
-  supabase: RequestSupabase,
-  appointmentId: string
-) {
-  const { error } = await supabase
-    .from("appointments")
-    .delete()
-    .eq("id", appointmentId);
-  if (error) throw error;
 }
 
 export async function listAppointmentsForProfessional(
@@ -424,7 +460,7 @@ export async function listAppointmentsForProfessional(
     .from("professionals")
     .select("id")
     .eq("user_id", userId);
-  if (professionalsError) throw professionalsError;
+  if (professionalsError) throw toTRPCError(professionalsError);
   if (professionals.length === 0) return [];
 
   const { data, error } = await supabase
@@ -435,7 +471,7 @@ export async function listAppointmentsForProfessional(
       professionals.map(professional => professional.id)
     )
     .order("starts_at", { ascending: true });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }
 
@@ -446,6 +482,6 @@ export async function listAllAppointments(
   let query = supabase.from("appointments").select("*");
   if (clinicId) query = query.eq("clinic_id", clinicId);
   const { data, error } = await query.order("starts_at", { ascending: true });
-  if (error) throw error;
+  if (error) throw toTRPCError(error);
   return data;
 }

@@ -4,7 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
-import { isAdult, isValidCpf, onlyDigits } from "@shared/registration";
+import {
+  isAdult,
+  isValidBrazilianPhone,
+  isValidCpf,
+  onlyDigits,
+} from "@shared/registration";
+import type { PatientSex } from "@shared/types";
 import { LoaderCircle, Pencil, Plus, UserRound, UserRoundX } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -37,6 +43,13 @@ const authorizationLabels: Record<string, string> = {
   revoked: "Vínculo encerrado",
 };
 
+const patientSexOptions: readonly PatientSex[] = [
+  "female",
+  "male",
+  "intersex",
+  "unspecified",
+];
+
 function formatCpf(value: string) {
   const digits = onlyDigits(value).slice(0, 11);
   return digits
@@ -51,11 +64,32 @@ export default function PatientProfilesManager() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<DependentForm>(emptyForm);
   const [selfEditing, setSelfEditing] = useState(false);
-  const [selfForm, setSelfForm] = useState({
+  const [selfForm, setSelfForm] = useState<{
+    fullName: string;
+    cpf: string;
+    birthDate: string;
+    phone: string;
+    sex: PatientSex | "";
+    postalCode: string;
+    street: string;
+    streetNumber: string;
+    complement: string;
+    district: string;
+    city: string;
+    state: string;
+  }>({
     fullName: "",
     cpf: "",
     birthDate: "",
     phone: "",
+    sex: "",
+    postalCode: "",
+    street: "",
+    streetNumber: "",
+    complement: "",
+    district: "",
+    city: "",
+    state: "",
   });
   const selfProfile = profiles.data?.find((profile) => profile.is_self);
 
@@ -107,6 +141,14 @@ export default function PatientProfilesManager() {
       cpf: selfProfile.cpf ?? "",
       birthDate: selfProfile.birth_date ?? "",
       phone: selfProfile.phone ?? "",
+      sex: selfProfile.sex ?? "",
+      postalCode: selfProfile.postal_code ?? "",
+      street: selfProfile.street ?? "",
+      streetNumber: selfProfile.street_number ?? "",
+      complement: selfProfile.complement ?? "",
+      district: selfProfile.district ?? "",
+      city: selfProfile.city ?? "",
+      state: selfProfile.state ?? "",
     });
   }, [selfProfile]);
 
@@ -124,11 +166,23 @@ export default function PatientProfilesManager() {
       toast.error("O titular da conta deve ser maior de 18 anos.");
       return;
     }
+    if (!isValidBrazilianPhone(selfForm.phone)) {
+      toast.error("Informe um telefone celular válido com DDD.");
+      return;
+    }
     updateSelf.mutate({
       fullName: selfForm.fullName.trim(),
       cpf: onlyDigits(selfForm.cpf),
       birthDate: selfForm.birthDate,
-      phone: onlyDigits(selfForm.phone) || null,
+      phone: onlyDigits(selfForm.phone),
+      sex: selfForm.sex || null,
+      postalCode: onlyDigits(selfForm.postalCode),
+      street: selfForm.street.trim(),
+      streetNumber: selfForm.streetNumber.trim(),
+      complement: selfForm.complement.trim(),
+      district: selfForm.district.trim(),
+      city: selfForm.city.trim(),
+      state: selfForm.state.trim().toUpperCase(),
     });
   };
 
@@ -188,7 +242,7 @@ export default function PatientProfilesManager() {
     <div className="mx-auto max-w-4xl space-y-7">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Pacientes e dependentes</h2>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-600">
           Mantenha cada perfil separado. O encerramento de um vínculo não exclui o histórico de atendimentos.
         </p>
       </div>
@@ -219,13 +273,53 @@ export default function PatientProfilesManager() {
                   <Input id="self-birth-date" required type="date" value={selfForm.birthDate} onChange={(event) => setSelfForm((current) => ({ ...current, birthDate: event.target.value }))} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="self-phone">Telefone (opcional)</Label>
+                  <Label htmlFor="self-phone">Telefone celular</Label>
                   <Input id="self-phone" type="tel" value={selfForm.phone} onChange={(event) => setSelfForm((current) => ({ ...current, phone: event.target.value }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-sex">Sexo (opcional)</Label>
+                  <select id="self-sex" value={selfForm.sex} onChange={(event) => {
+                    const sex = patientSexOptions.find((option) => option === event.target.value) ?? "";
+                    setSelfForm((current) => ({ ...current, sex }));
+                  }} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                    <option value="">Não informar</option>
+                    <option value="female">Feminino</option>
+                    <option value="male">Masculino</option>
+                    <option value="intersex">Intersexo</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-postal-code">CEP</Label>
+                  <Input id="self-postal-code" required inputMode="numeric" value={selfForm.postalCode} onChange={(event) => setSelfForm((current) => ({ ...current, postalCode: event.target.value }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-street">Logradouro</Label>
+                  <Input id="self-street" required value={selfForm.street} onChange={(event) => setSelfForm((current) => ({ ...current, street: event.target.value }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-street-number">Número</Label>
+                  <Input id="self-street-number" required value={selfForm.streetNumber} onChange={(event) => setSelfForm((current) => ({ ...current, streetNumber: event.target.value }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-complement">Complemento</Label>
+                  <Input id="self-complement" value={selfForm.complement} onChange={(event) => setSelfForm((current) => ({ ...current, complement: event.target.value }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-district">Bairro</Label>
+                  <Input id="self-district" required value={selfForm.district} onChange={(event) => setSelfForm((current) => ({ ...current, district: event.target.value }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-city">Cidade</Label>
+                  <Input id="self-city" required value={selfForm.city} onChange={(event) => setSelfForm((current) => ({ ...current, city: event.target.value }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="self-state">Estado</Label>
+                  <Input id="self-state" required maxLength={2} value={selfForm.state} onChange={(event) => setSelfForm((current) => ({ ...current, state: event.target.value.toUpperCase() }))} />
                 </div>
               </div>
               {updateSelf.error && <p className="text-sm text-red-700" role="alert">{updateSelf.error.message}</p>}
               <div className="flex gap-3">
-                <Button type="submit" disabled={updateSelf.isPending} className="bg-[#087A92] hover:bg-[#076b80]">
+                <Button type="submit" disabled={updateSelf.isPending} className="bg-[#2563EB] hover:bg-[#1D4ED8]">
                   {updateSelf.isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
                   Salvar dados
                 </Button>
@@ -274,7 +368,7 @@ export default function PatientProfilesManager() {
                 <div className="space-y-2 sm:col-span-2">
                   <Label htmlFor="dependent-consent-email">E-mail próprio do dependente adulto</Label>
                   <Input id="dependent-consent-email" type="email" required value={form.consentEmail} onChange={(event) => setField("consentEmail", event.target.value)} />
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     O perfil ficará com autorização pendente e não poderá ser usado para agendar até a verificação de consentimento por um administrador.
                   </p>
                 </div>
@@ -283,7 +377,7 @@ export default function PatientProfilesManager() {
 
             {isMinor && (
               <label className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
-                <input type="checkbox" checked={form.legalGuardianConfirmed} onChange={(event) => setField("legalGuardianConfirmed", event.target.checked)} className="mt-1 accent-[#087A92]" />
+                <input type="checkbox" checked={form.legalGuardianConfirmed} onChange={(event) => setField("legalGuardianConfirmed", event.target.checked)} className="mt-1 accent-[#2563EB]" />
                 Confirmo que sou responsável legal por este menor e estou autorizado(a) a gerenciar seu cadastro e agendamentos.
               </label>
             )}
@@ -293,7 +387,7 @@ export default function PatientProfilesManager() {
             )}
 
             <div className="flex flex-wrap gap-3">
-              <Button type="submit" disabled={submitting} className="bg-[#087A92] hover:bg-[#076b80]">
+              <Button type="submit" disabled={submitting} className="bg-[#2563EB] hover:bg-[#1D4ED8]">
                 {submitting ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 {editingId ? "Salvar alterações" : "Adicionar dependente"}
               </Button>
@@ -309,7 +403,7 @@ export default function PatientProfilesManager() {
         </CardHeader>
         <CardContent className="divide-y divide-slate-100 p-0">
           {profiles.isLoading && (
-            <div className="flex items-center gap-2 p-6 text-sm text-slate-500" role="status">
+            <div className="flex items-center gap-2 p-6 text-sm text-slate-600" role="status">
               <LoaderCircle className="h-4 w-4 animate-spin" /> Carregando perfis…
             </div>
           )}
@@ -320,19 +414,19 @@ export default function PatientProfilesManager() {
           )}
           {!profiles.isLoading && !profiles.isError && dependentRows.map((profile) => (
             <article key={profile.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#087A92]/10 text-[#087A92]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/10 text-[#2563EB]">
                 <UserRound className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{profile.full_name}</p>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-600">
                   {profile.is_self ? "Titular da conta" : profile.relationship}
                   {profile.birth_date ? ` · ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" }).format(new Date(`${profile.birth_date}T00:00:00`))}` : ""}
                 </p>
                 <Badge variant="outline" className={`mt-2 ${
                   profile.authorization_status === "pending"
                     ? "border-amber-200 bg-amber-50 text-amber-800"
-                    : "border-[#18AFA0]/30 bg-[#18AFA0]/10 text-[#087A92]"
+                    : "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
                 }`}>
                   {authorizationLabels[profile.authorization_status] ?? profile.authorization_status}
                 </Badge>
@@ -367,7 +461,7 @@ export default function PatientProfilesManager() {
             </article>
           ))}
           {!profiles.isLoading && !profiles.isError && dependentRows.length === 0 && (
-            <p className="p-6 text-sm text-slate-500">Nenhum perfil foi encontrado nesta conta.</p>
+            <p className="p-6 text-sm text-slate-600">Nenhum perfil foi encontrado nesta conta.</p>
           )}
         </CardContent>
       </Card>

@@ -9,6 +9,7 @@ import PatientAppointments from "@/components/PatientAppointments";
 import PatientProfilesManager from "@/components/PatientProfilesManager";
 import AdultAuthorizationReview from "@/components/AdultAuthorizationReview";
 import AppointmentChangeRequests from "@/components/AppointmentChangeRequests";
+import ClinicBookingSettings from "@/components/ClinicBookingSettings";
 import SupabaseLogin from "@/components/SupabaseLogin";
 import PublicLanding from "@/pages/PublicLanding";
 import { trpc } from "@/lib/trpc";
@@ -17,13 +18,20 @@ import type { ProfileSection } from "@/components/ProfilePages";
 import { clearAuthState } from "@shared/authFlow";
 import { CURRENT_CONSENT_VERSION } from "@shared/registration";
 import { BrandLogo } from "@/components/BrandLogo";
-import ClinicHub, {
-  healthcareUnits,
-  type HealthcareUnit,
-} from "@/pages/ClinicHub";
+import ClinicHub, { type HealthcareUnit } from "@/pages/ClinicHub";
+import { listClinicCatalog } from "@/lib/clinicCatalog";
+import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -75,7 +83,7 @@ const appointments = [
     professional: "Dra. Camila Ribeiro",
     time: "09:30",
     status: "Confirmada",
-    color: "bg-teal-50 text-[#087A92]",
+    color: "bg-emerald-50 text-emerald-700",
   },
   {
     id: 2,
@@ -97,7 +105,7 @@ const doctors = [
     rating: "4,9",
     price: "R$ 280,00",
     initials: "CR",
-    accent: "from-[#087A92] to-[#18AFA0]",
+    accent: "from-[#2563EB] to-[#2563EB]",
   },
   {
     name: "Dr. Lucas Andrade",
@@ -106,7 +114,7 @@ const doctors = [
     rating: "4,8",
     price: "R$ 180,00",
     initials: "LA",
-    accent: "from-[#18AFA0] to-[#4CCB73]",
+    accent: "from-[#2563EB] to-[#1D4ED8]",
   },
   {
     name: "Dra. Marina Costa",
@@ -115,7 +123,7 @@ const doctors = [
     rating: "4,9",
     price: "R$ 240,00",
     initials: "MC",
-    accent: "from-[#087A92] to-[#4CCB73]",
+    accent: "from-[#2563EB] to-[#1D4ED8]",
   },
 ];
 
@@ -123,11 +131,11 @@ function LegacyDemoLogin({ onEnter }: { onEnter: (role: Role) => void }) {
   const [attempts, setAttempts] = useState(0);
   const locked = attempts >= 3;
   return (
-    <div className="min-h-screen bg-[#f7fbfb] text-slate-900">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="relative hidden overflow-hidden bg-[#087A92] p-12 text-white lg:flex lg:flex-col lg:justify-between lg:[clip-path:polygon(0_0,100%_0,94%_100%,0_100%)]">
-          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#18AFA0]/40 blur-3xl" />
-          <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-[#4CCB73]/30 blur-3xl" />
+        <section className="relative hidden overflow-hidden bg-[#2563EB] p-12 text-white lg:flex lg:flex-col lg:justify-between lg:[clip-path:polygon(0_0,100%_0,94%_100%,0_100%)]">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#2563EB]/40 blur-3xl" />
+          <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-[#1D4ED8]/30 blur-3xl" />
           <svg
             aria-hidden="true"
             viewBox="0 0 440 500"
@@ -211,17 +219,17 @@ function LegacyDemoLogin({ onEnter }: { onEnter: (role: Role) => void }) {
               <BrandLogo />
             </div>
             <div className="mb-8">
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-[#18AFA0]">
+              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
                 Bem-vindo à GGL saude
               </p>
               <h2 className="text-3xl font-bold tracking-tight">
                 Acesse sua conta
               </h2>
-              <p className="mt-2 text-slate-500">
+              <p className="mt-2 text-slate-600">
                 Entre para cuidar do que realmente importa.
               </p>
             </div>
-            <Card className="border-0 bg-white shadow-[0_20px_60px_rgba(8,122,146,0.10)]">
+            <Card className="border-0 bg-white shadow-[0_20px_60px_rgba(37, 99, 235,0.10)]">
               <CardContent className="space-y-5 p-7">
                 <div className="space-y-2">
                   <Label htmlFor="email">E-mail</Label>
@@ -237,7 +245,7 @@ function LegacyDemoLogin({ onEnter }: { onEnter: (role: Role) => void }) {
                     <Label htmlFor="password">Senha</Label>
                     <Link
                       href="/recuperar-senha"
-                      className="text-xs font-semibold text-[#087A92] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A92] focus-visible:ring-offset-2"
+                      className="text-xs font-semibold text-[#2563EB] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
                     >
                       Esqueci minha senha
                     </Link>
@@ -257,7 +265,7 @@ function LegacyDemoLogin({ onEnter }: { onEnter: (role: Role) => void }) {
                 )}
                 <Button
                   type="button"
-                  className="h-12 w-full bg-[#087A92] text-base text-white hover:bg-[#076b80]"
+                  className="h-12 w-full bg-[#2563EB] text-base text-white hover:bg-[#1D4ED8]"
                   disabled={locked}
                   onClick={() => {
                     localStorage.setItem("GGL saude-role", "patient");
@@ -266,14 +274,14 @@ function LegacyDemoLogin({ onEnter }: { onEnter: (role: Role) => void }) {
                 >
                   Entrar
                 </Button>
-                <p className="text-center text-xs text-slate-400">
+                <p className="text-center text-xs text-slate-600">
                   Ambiente seguro com autenticação protegida
                 </p>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={startLogin}
-                  className="h-12 w-full border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="h-12 w-full border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   <svg
                     aria-hidden="true"
@@ -301,7 +309,7 @@ function LegacyDemoLogin({ onEnter }: { onEnter: (role: Role) => void }) {
                 </Button>
               </CardContent>
             </Card>
-            <p className="mt-7 text-center text-sm text-slate-500">
+            <p className="mt-7 text-center text-sm text-slate-600">
               Ainda não possui uma conta?{" "}
               <button
                 onClick={() =>
@@ -309,7 +317,7 @@ function LegacyDemoLogin({ onEnter }: { onEnter: (role: Role) => void }) {
                     "O cadastro estará disponível após a configuração do banco de dados."
                   )
                 }
-                className="font-semibold text-[#087A92]"
+                className="font-semibold text-[#2563EB]"
               >
                 Cadastre-se
               </button>
@@ -328,8 +336,8 @@ function Shell({
   userName,
   onExit,
   onChangeUnit,
-  selectedUnit,
   isAdmin,
+  canManageBooking,
   children,
   active,
   setActive,
@@ -338,12 +346,15 @@ function Shell({
   userName: string;
   onExit: () => void | Promise<void>;
   onChangeUnit: () => void;
-  selectedUnit: HealthcareUnit | null;
   isAdmin: boolean;
+  canManageBooking: boolean;
   children: React.ReactNode;
   active: string;
   setActive: (value: string) => void;
 }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
+  const [desktopMenuPinned, setDesktopMenuPinned] = useState(false);
   const nav =
     role === "patient"
       ? [
@@ -351,12 +362,14 @@ function Shell({
           { id: "schedule", label: "Novo agendamento", icon: CalendarDays },
           { id: "history", label: "Meus agendamentos", icon: Clock3 },
           { id: "dependents", label: "Pacientes e dependentes", icon: Users },
+          { id: "profile", label: "Meu perfil", icon: UserRound },
         ]
       : role === "doctor"
         ? [
             { id: "overview", label: "Visão geral", icon: LayoutDashboard },
             { id: "agenda", label: "Minha agenda", icon: CalendarDays },
             { id: "patients", label: "Pacientes", icon: Users },
+            { id: "profile", label: "Meu perfil", icon: UserRound },
           ]
         : [
             { id: "overview", label: "Visão geral", icon: LayoutDashboard },
@@ -364,12 +377,22 @@ function Shell({
             { id: "requests", label: "Solicitações", icon: Bell },
             { id: "schedule", label: "Novo agendamento", icon: UserRound },
             { id: "reports", label: "Relatórios", icon: FileText },
+            { id: "profile", label: "Meu perfil", icon: UserRound },
             ...(isAdmin
               ? [
                   {
                     id: "adult-authorizations",
                     label: "Autorizações",
                     icon: ShieldCheck,
+                  },
+                ]
+              : []),
+            ...(canManageBooking
+              ? [
+                  {
+                    id: "booking-settings",
+                    label: "Configurar agendamentos",
+                    icon: Building2,
                   },
                 ]
               : []),
@@ -381,95 +404,254 @@ function Shell({
       .slice(0, 2)
       .map(part => part.charAt(0).toUpperCase())
       .join("") || "U";
-  const greetingName = userName.trim().split(/\s+/)[0] || "Usuário";
+  const toggleDesktopMenu = () => {
+    if (desktopMenuPinned) {
+      setDesktopMenuPinned(false);
+      setDesktopMenuOpen(false);
+      return;
+    }
+
+    setDesktopMenuPinned(true);
+    setDesktopMenuOpen(true);
+  };
 
   return (
-    <div className="min-h-screen bg-[#f7fbfb] text-slate-900">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-100 bg-white lg:flex lg:flex-col">
-        <div className="flex h-20 items-center border-b border-slate-100 px-7">
-          <BrandLogo compact={false} />
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      <aside
+        id="desktop-primary-navigation"
+        onMouseLeave={() => {
+          if (!desktopMenuPinned) setDesktopMenuOpen(false);
+        }}
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-slate-200/80 bg-white transition-[width] duration-300 ease-in-out lg:flex lg:flex-col ${
+          desktopMenuOpen ? "w-64" : "w-16"
+        }`}
+      >
+        <div
+          className={`flex h-20 items-center border-b border-slate-200 ${
+            desktopMenuOpen ? "justify-start px-5" : "justify-center px-2"
+          }`}
+        >
+          <BrandLogo compact={!desktopMenuOpen} />
         </div>
-        <div className="px-4 py-6">
-          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-            Menu principal
-          </p>
+        <div
+          className={`flex h-14 shrink-0 items-center ${
+            desktopMenuOpen ? "px-3" : "justify-center px-2"
+          }`}
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={
+              desktopMenuPinned
+                ? "Recolher menu lateral"
+                : desktopMenuOpen
+                  ? "Manter menu lateral aberto"
+                  : "Abrir menu lateral"
+            }
+            aria-expanded={desktopMenuOpen}
+            aria-pressed={desktopMenuPinned}
+            aria-controls="desktop-primary-navigation"
+            onMouseEnter={() => setDesktopMenuOpen(true)}
+            onFocus={() => setDesktopMenuOpen(true)}
+            onClick={toggleDesktopMenu}
+            className="h-10 w-10 shrink-0 rounded-xl bg-[#2563EB] text-white transition-colors hover:bg-[#1D4ED8] hover:text-white"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        </div>
+        <div className="px-2 py-4">
+          {desktopMenuOpen && (
+            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">
+              Menu principal
+            </p>
+          )}
           <nav className="space-y-1">
             {nav.map(item => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActive(item.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition-all ${
+                title={!desktopMenuOpen ? item.label : undefined}
+                aria-label={item.label}
+                onClick={() => {
+                  setActive(item.id);
+                  setMobileMenuOpen(false);
+                }}
+                className={`flex w-full items-center rounded-xl py-3 text-sm transition-all ${
                   active === item.id
-                    ? "bg-[#087A92]/10 font-semibold text-[#087A92]"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                }`}
+                    ? "bg-[#2563EB] font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                } ${desktopMenuOpen ? "gap-3 px-3" : "justify-center px-2"}`}
               >
                 <item.icon className="h-[18px] w-[18px]" />
-                {item.label}
+                <span
+                  aria-hidden={!desktopMenuOpen}
+                  className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${
+                    desktopMenuOpen
+                      ? "max-w-48 translate-x-0 opacity-100"
+                      : "max-w-0 -translate-x-2 opacity-0"
+                  }`}
+                >
+                  {item.label}
+                </span>
               </button>
             ))}
           </nav>
         </div>
-        <div className="mt-auto border-t border-slate-100 p-4">
-          <div className="mb-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#087A92] to-[#4CCB73] text-xs font-bold text-white">
+        <div
+          className={`mt-auto border-t border-slate-200 ${
+            desktopMenuOpen ? "p-4" : "p-2"
+          }`}
+        >
+          <div
+            title={!desktopMenuOpen ? userName : undefined}
+            className={`mb-3 flex items-center rounded-xl bg-slate-50 ${
+              desktopMenuOpen ? "gap-3 p-3" : "justify-center p-2"
+            }`}
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-xs font-bold text-white">
               {initials}
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{userName}</p>
-              <p className="text-xs text-slate-400">{roleLabels[role]}</p>
-            </div>
+            {desktopMenuOpen && (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{userName}</p>
+                <p className="text-xs text-slate-600">{roleLabels[role]}</p>
+              </div>
+            )}
           </div>
           <button
             type="button"
             onClick={onChangeUnit}
-            className="mb-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#087A92] hover:bg-[#e7f7f5]"
+            title={!desktopMenuOpen ? "Trocar unidade" : undefined}
+            aria-label="Trocar unidade"
+            className={`mb-2 flex w-full items-center rounded-lg py-2 text-sm text-[#2563EB] hover:bg-[#2563EB] hover:text-white ${
+              desktopMenuOpen ? "gap-3 px-3" : "justify-center px-2"
+            }`}
           >
             <Building2 className="h-4 w-4" />
-            Trocar unidade
+            {desktopMenuOpen && "Trocar unidade"}
           </button>
           <button
             type="button"
             onClick={onExit}
-            className="flex w-full items-center gap-3 px-3 py-2 text-sm text-slate-500 hover:text-red-600"
+            title={!desktopMenuOpen ? "Sair da conta" : undefined}
+            aria-label="Sair da conta"
+            className={`flex w-full items-center rounded-lg py-2 text-sm text-slate-600 hover:bg-red-50 hover:text-red-700 ${
+              desktopMenuOpen ? "gap-3 px-3" : "justify-center px-2"
+            }`}
           >
             <LogOut className="h-4 w-4" />
-            Sair da conta
+            {desktopMenuOpen && "Sair da conta"}
           </button>
         </div>
       </aside>
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-100 bg-white/90 px-5 backdrop-blur-md sm:px-8">
+      <div
+        className={`transition-[padding] duration-200 ${desktopMenuPinned ? "lg:pl-64" : "lg:pl-16"}`}
+      >
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:h-20 sm:px-8">
           <div className="flex items-center gap-3 lg:hidden">
-            <Menu className="h-5 w-5 text-slate-500" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-primary-navigation"
+              onClick={() => setMobileMenuOpen(open => !open)}
+              className="rounded-xl bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </Button>
             <BrandLogo compact />
           </div>
-          <div className="hidden lg:block">
-            <p className="text-sm text-slate-400">
-              {selectedUnit?.name ??
-                (role === "doctor"
-                  ? "Painel médico"
-                  : role === "operator"
-                    ? "Operação da clínica"
-                    : "Área do paciente")}
-            </p>
-            <h1 className="text-lg font-bold">Olá, {greetingName}</h1>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="rounded-xl px-3 py-2 text-sm font-semibold text-[#087A92] hover:bg-[#e7f7f5] lg:hidden"
-              onClick={onChangeUnit}
-            >
-              Trocar unidade
-            </button>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#087A92]/10 text-sm font-bold text-[#087A92]">
-              {initials}
-            </div>
+          <div className="ml-auto flex items-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Abrir opções da conta"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
+                >
+                  {initials}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="truncate">
+                  {userName}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setActive("profile")}>
+                  <UserRound className="h-4 w-4" />
+                  Perfil da conta
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setActive("edit-profile")}>
+                  <FileText className="h-4 w-4" />
+                  Editar perfil
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setActive("my-data")}>
+                  <ShieldCheck className="h-4 w-4" />
+                  Meus dados
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onChangeUnit}>
+                  <Building2 className="h-4 w-4" />
+                  Trocar unidade
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={onExit}
+                  className="text-red-700 focus:text-red-700"
+                >
+                  <LogOut className="h-4 w-4 text-red-700" />
+                  Sair da conta
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
-        <main className="mx-auto max-w-[1440px] p-5 sm:p-8">{children}</main>
+        {mobileMenuOpen && (
+          <nav
+            id="mobile-primary-navigation"
+            aria-label="Navegação principal"
+            className="border-b border-slate-200 bg-white p-3 shadow-lg lg:hidden"
+          >
+            <div className="grid gap-1">
+              {nav.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActive(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm ${
+                    active === item.id
+                      ? "bg-[#2563EB] font-semibold text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <item.icon className="h-[18px] w-[18px]" />
+                  {item.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onExit();
+                }}
+                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm text-slate-600 hover:bg-red-50 hover:text-red-700"
+              >
+                <LogOut className="h-[18px] w-[18px]" />
+                Sair da conta
+              </button>
+            </div>
+          </nav>
+        )}
+        <main className="mx-auto max-w-[1440px] p-4 sm:p-8">{children}</main>
       </div>
     </div>
   );
@@ -513,14 +695,14 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
           value: "18 jun",
           hint: "Dra. Camila · 09:30",
           icon: CalendarDays,
-          tint: "bg-[#087A92]/10 text-[#087A92]",
+          tint: "bg-[#2563EB]/10 text-[#2563EB]",
         },
         {
           label: "Consultas realizadas",
           value: "12",
           hint: "+2 este semestre",
           icon: Check,
-          tint: "bg-[#4CCB73]/15 text-[#20864b]",
+          tint: "bg-[#1D4ED8]/15 text-[#1D4ED8]",
         },
         {
           label: "Pagamentos",
@@ -537,14 +719,14 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
             value: "08",
             hint: "2 aguardando confirmação",
             icon: CalendarDays,
-            tint: "bg-[#087A92]/10 text-[#087A92]",
+            tint: "bg-[#2563EB]/10 text-[#2563EB]",
           },
           {
             label: "Pacientes ativos",
             value: "124",
             hint: "+8 neste mês",
             icon: Users,
-            tint: "bg-[#4CCB73]/15 text-[#20864b]",
+            tint: "bg-[#1D4ED8]/15 text-[#1D4ED8]",
           },
           {
             label: "Taxa de presença",
@@ -567,14 +749,14 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
             value: "32",
             hint: "6 novos desde ontem",
             icon: CalendarDays,
-            tint: "bg-[#087A92]/10 text-[#087A92]",
+            tint: "bg-[#2563EB]/10 text-[#2563EB]",
           },
           {
             label: "Ocupação da agenda",
             value: "86%",
             hint: "Nesta semana",
             icon: Users,
-            tint: "bg-[#4CCB73]/15 text-[#20864b]",
+            tint: "bg-[#1D4ED8]/15 text-[#1D4ED8]",
           },
           {
             label: "Aguardando confirmação",
@@ -602,7 +784,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
   const dashboardHeader = (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
-        <p className="mb-2 text-sm font-medium text-[#18AFA0]">
+        <p className="mb-2 text-sm font-medium text-[#2563EB]">
           {isPatient
             ? "Quarta-feira, 17 de junho de 2026"
             : "Resumo operacional"}
@@ -614,7 +796,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
               ? "Sua agenda, sob controle."
               : "A clínica em movimento."}
         </h2>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-slate-600">
           {isPatient
             ? "Acompanhe seus próximos passos e cuide do seu tempo."
             : "Veja os principais indicadores de hoje."}
@@ -623,7 +805,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
       {isPatient && (
         <Button
           onClick={() => go("schedule")}
-          className="h-10 shrink-0 bg-[#087A92] text-white hover:bg-[#076b80]"
+          className="h-10 shrink-0 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
         >
           <CalendarDays className="mr-2 h-4 w-4" />
           Novo agendamento
@@ -643,11 +825,11 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
         >
           <CardContent className="flex items-center justify-between gap-3 p-4">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">{item.label}</p>
+              <p className="text-xs font-medium text-slate-600">{item.label}</p>
               <p className="mt-1.5 text-2xl font-bold leading-none">
                 {item.value}
               </p>
-              <p className="mt-2 truncate text-xs text-slate-400">
+              <p className="mt-2 truncate text-xs text-slate-600">
                 {item.hint}
               </p>
             </div>
@@ -667,7 +849,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
           <CardTitle className="text-base">
             {isPatient ? "Próximos cuidados" : "Agenda de hoje"}
           </CardTitle>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             {isPatient
               ? "Seus próximos compromissos de saúde"
               : "Resumo dos atendimentos"}
@@ -677,7 +859,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
           <button
             type="button"
             onClick={() => go("history")}
-            className="text-xs font-semibold text-[#087A92] hover:underline"
+            className="text-xs font-semibold text-[#2563EB] hover:underline"
           >
             Ver todos
           </button>
@@ -687,15 +869,15 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
         {appointments.slice(0, isPatient ? 2 : 1).map(item => (
           <div
             key={item.id}
-            className="flex flex-wrap items-center gap-3 rounded-xl bg-[#f8faf9] p-3 sm:flex-nowrap"
+            className="flex flex-wrap items-center gap-3 rounded-xl bg-[#F8FAFC] p-3 sm:flex-nowrap"
           >
-            <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#e7f7f5] text-[#087A92]">
+            <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
               <span className="text-sm font-bold leading-none">{item.day}</span>
               <span className="mt-1 text-[9px] font-bold">{item.month}</span>
             </div>
             <div className="min-w-[130px] flex-1">
               <p className="truncate text-sm font-semibold">{item.title}</p>
-              <p className="mt-1 truncate text-xs text-slate-500">
+              <p className="mt-1 truncate text-xs text-slate-600">
                 {item.professional} · {item.time}
               </p>
             </div>
@@ -709,7 +891,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 px-2 text-xs text-[#087A92]"
+                className="h-8 px-2 text-xs text-[#2563EB]"
                 onClick={() => toast.info("Detalhes do agendamento")}
               >
                 Detalhes
@@ -717,8 +899,8 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
             </div>
           </div>
         ))}
-        <div className="mt-auto flex items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-          <ShieldCheck className="h-4 w-4 text-[#087A92]" />
+        <div className="mt-auto flex items-center gap-2 border-t border-slate-200 pt-3 text-xs text-slate-600">
+          <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
           Seus compromissos estão organizados em um só lugar.
         </div>
       </CardContent>
@@ -743,7 +925,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
             type="button"
             variant="outline"
             onClick={() => go("profile")}
-            className="h-9 rounded-lg border-slate-200 bg-white px-3 text-xs text-slate-600 hover:border-[#087A92]/30 hover:bg-[#e7f7f5] hover:text-[#087A92]"
+            className="h-9 rounded-lg border-slate-200 bg-white px-3 text-xs text-slate-600 hover:border-[#2563EB]/30 hover:bg-[#EFF6FF] hover:text-[#2563EB]"
           >
             <UserRound className="mr-1.5 h-4 w-4" />
             Perfil
@@ -752,7 +934,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
             type="button"
             variant="outline"
             onClick={() => go("my-data")}
-            className="h-9 rounded-lg border-slate-200 bg-white px-3 text-xs text-slate-600 hover:border-[#087A92]/30 hover:bg-[#e7f7f5] hover:text-[#087A92]"
+            className="h-9 rounded-lg border-slate-200 bg-white px-3 text-xs text-slate-600 hover:border-[#2563EB]/30 hover:bg-[#EFF6FF] hover:text-[#2563EB]"
           >
             <FileText className="mr-1.5 h-4 w-4" />
             Meus dados
@@ -768,7 +950,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pb-3 pt-5">
             <div>
               <CardTitle className="text-base">Calendário rápido</CardTitle>
-              <p className="mt-1 text-xs capitalize text-slate-500">
+              <p className="mt-1 text-xs capitalize text-slate-600">
                 {monthLabel}
               </p>
             </div>
@@ -777,7 +959,7 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
                 type="button"
                 aria-label="Mês anterior"
                 onClick={() => changeMonth(-1)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -785,14 +967,14 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
                 type="button"
                 aria-label="Próximo mês"
                 onClick={() => changeMonth(1)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </CardHeader>
           <CardContent className="px-5 pb-5">
-            <div className="mb-2 grid grid-cols-7 text-center text-[10px] font-semibold uppercase text-slate-400">
+            <div className="mb-2 grid grid-cols-7 text-center text-[10px] font-semibold uppercase text-slate-600">
               {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(day => (
                 <span key={day} className="py-1">
                   {day}
@@ -812,15 +994,15 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
                     onClick={() => setSelectedDay(day)}
                     className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full text-xs transition-colors ${
                       selectedDay === day
-                        ? "bg-[#087A92] font-semibold text-white"
-                        : "text-slate-600 hover:bg-[#e7f7f5] hover:text-[#087A92]"
+                        ? "bg-[#2563EB] font-semibold text-white"
+                        : "text-slate-600 hover:bg-[#EFF6FF] hover:text-[#2563EB]"
                     }`}
                   >
                     {day}
                     {appointmentDays.includes(day) && (
                       <span
                         className={`absolute bottom-0.5 h-1 w-1 rounded-full ${
-                          selectedDay === day ? "bg-white" : "bg-[#18AFA0]"
+                          selectedDay === day ? "bg-white" : "bg-[#2563EB]"
                         }`}
                       />
                     )}
@@ -828,8 +1010,8 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
                 )
               )}
             </div>
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#f4f7f6] px-3 py-2 text-xs text-slate-500">
-              <span className="h-2 w-2 rounded-full bg-[#18AFA0]" />
+            <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2 text-xs text-slate-600">
+              <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
               {appointmentDays.includes(selectedDay)
                 ? `Você tem um cuidado agendado para ${selectedDay} de ${monthLabel}.`
                 : `Nenhum agendamento em ${selectedDay} de ${monthLabel}.`}
@@ -840,34 +1022,34 @@ function Overview({ role, go }: { role: Role; go: (id: string) => void }) {
         <Card className="rounded-xl border-0 bg-white shadow-[0_1px_4px_rgba(15,23,42,0.05)]">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pb-3 pt-5">
             <CardTitle className="text-base">Notificações recentes</CardTitle>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e7f7f5] text-[#087A92]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
               <Bell className="h-3.5 w-3.5" />
             </span>
           </CardHeader>
           <CardContent className="space-y-3 px-5 pb-5">
             <div className="flex gap-3">
-              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#18AFA0]" />
+              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#2563EB]" />
               <div>
-                <p className="text-xs font-semibold text-slate-700">
+                <p className="text-xs font-semibold text-slate-600">
                   Consulta confirmada
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Dra. Camila Ribeiro · 18 jun, às 09:30
                 </p>
-                <p className="mt-1 text-[10px] text-slate-400">Hoje, 09:14</p>
+                <p className="mt-1 text-[10px] text-slate-600">Hoje, 09:14</p>
               </div>
             </div>
-            <div className="border-t border-slate-100 pt-3">
+            <div className="border-t border-slate-200 pt-3">
               <div className="flex gap-3">
                 <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-400" />
                 <div>
-                  <p className="text-xs font-semibold text-slate-700">
+                  <p className="text-xs font-semibold text-slate-600">
                     Pagamento pendente
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
                     Exame de imagem · vence em 22 jun
                   </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
+                  <p className="mt-1 text-[10px] text-slate-600">
                     Ontem, 16:42
                   </p>
                 </div>
@@ -890,13 +1072,13 @@ function Booking({ onDone }: { onDone: () => void }) {
     <div className="mx-auto max-w-4xl space-y-7">
       <div>
         <button
-          className="mb-4 text-sm font-semibold text-[#087A92]"
+          className="mb-4 text-sm font-semibold text-[#2563EB]"
           onClick={onDone}
         >
           Voltar ao painel
         </button>
         <h2 className="text-3xl font-bold tracking-tight">Novo agendamento</h2>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-600">
           Escolha o melhor momento para cuidar de você.
         </p>
       </div>
@@ -904,12 +1086,12 @@ function Booking({ onDone }: { onDone: () => void }) {
         {steps.map((name, index) => (
           <div key={name} className="flex min-w-fit items-center gap-2">
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${step > index + 1 ? "bg-[#4CCB73] text-white" : step === index + 1 ? "bg-[#087A92] text-white" : "bg-slate-100 text-slate-400"}`}
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${step > index + 1 ? "bg-[#1D4ED8] text-white" : step === index + 1 ? "bg-[#2563EB] text-white" : "bg-slate-100 text-slate-600"}`}
             >
               {step > index + 1 ? <Check className="h-4 w-4" /> : index + 1}
             </div>
             <span
-              className={`text-sm ${step === index + 1 ? "font-bold text-[#087A92]" : "text-slate-400"}`}
+              className={`text-sm ${step === index + 1 ? "font-bold text-[#2563EB]" : "text-slate-600"}`}
             >
               {name}
             </span>
@@ -925,7 +1107,7 @@ function Booking({ onDone }: { onDone: () => void }) {
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-bold">O que você precisa?</h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-600">
                   Selecione uma opção para começar.
                 </p>
               </div>
@@ -934,10 +1116,10 @@ function Booking({ onDone }: { onDone: () => void }) {
                   <button
                     key={item}
                     onClick={() => setType(item)}
-                    className={`rounded-2xl border-2 p-6 text-left transition ${type === item ? "border-[#18AFA0] bg-[#18AFA0]/5" : "border-slate-100 hover:border-[#18AFA0]/40"}`}
+                    className={`rounded-2xl border-2 p-6 text-left transition ${type === item ? "border-[#2563EB] bg-[#2563EB]/5" : "border-slate-200 hover:border-[#2563EB]/40"}`}
                   >
                     <div
-                      className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl ${type === item ? "bg-[#087A92] text-white" : "bg-slate-100 text-slate-500"}`}
+                      className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl ${type === item ? "bg-[#2563EB] text-white" : "bg-slate-100 text-slate-600"}`}
                     >
                       {item.startsWith("Consulta") ? (
                         <Stethoscope className="h-6 w-6" />
@@ -946,7 +1128,7 @@ function Booking({ onDone }: { onDone: () => void }) {
                       )}
                     </div>
                     <p className="font-bold">{item}</p>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-slate-600">
                       {item.startsWith("Consulta")
                         ? "Encontre o especialista ideal para você."
                         : "Laboratoriais e exames de imagem."}
@@ -956,7 +1138,7 @@ function Booking({ onDone }: { onDone: () => void }) {
               </div>
               <Button
                 onClick={() => setStep(2)}
-                className="h-11 w-full bg-[#087A92] text-white hover:bg-[#076b80]"
+                className="h-11 w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
               >
                 Continuar
               </Button>
@@ -966,12 +1148,12 @@ function Booking({ onDone }: { onDone: () => void }) {
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-bold">Encontre seu profissional</h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-600">
                   Filtre por especialidade, nome ou localização.
                 </p>
               </div>
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-slate-600" />
                 <Input
                   className="pl-9"
                   placeholder="Buscar por nome ou especialidade"
@@ -982,7 +1164,7 @@ function Booking({ onDone }: { onDone: () => void }) {
                   <button
                     key={doctor.name}
                     onClick={() => setSelected(doctor.name)}
-                    className={`flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition ${selected === doctor.name ? "border-[#18AFA0] bg-[#18AFA0]/5" : "border-slate-100 hover:border-[#18AFA0]/40"}`}
+                    className={`flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition ${selected === doctor.name ? "border-[#2563EB] bg-[#2563EB]/5" : "border-slate-200 hover:border-[#2563EB]/40"}`}
                   >
                     <div
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${doctor.accent} text-sm font-bold text-white`}
@@ -991,16 +1173,16 @@ function Booking({ onDone }: { onDone: () => void }) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{doctor.name}</p>
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-slate-600">
                         {doctor.specialty} · {doctor.crm}
                       </p>
                       <p className="mt-1 text-xs text-amber-600">
                         ★ {doctor.rating}{" "}
-                        <span className="text-slate-400">· {doctor.price}</span>
+                        <span className="text-slate-600">· {doctor.price}</span>
                       </p>
                     </div>
                     {selected === doctor.name && (
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4CCB73] text-white">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1D4ED8] text-white">
                         <Check className="h-4 w-4" />
                       </div>
                     )}
@@ -1009,7 +1191,7 @@ function Booking({ onDone }: { onDone: () => void }) {
               </div>
               <Button
                 onClick={() => setStep(3)}
-                className="h-11 w-full bg-[#087A92] text-white hover:bg-[#076b80]"
+                className="h-11 w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
               >
                 Escolher horário
               </Button>
@@ -1019,11 +1201,11 @@ function Booking({ onDone }: { onDone: () => void }) {
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-bold">Escolha o melhor horário</h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-600">
                   O horário fica reservado por 10 minutos.
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#18AFA0]/20 bg-[#18AFA0]/5 p-4 text-sm text-[#087A92]">
+              <div className="rounded-2xl border border-[#2563EB]/20 bg-[#2563EB]/5 p-4 text-sm text-[#2563EB]">
                 <Clock3 className="mr-2 inline h-4 w-4" /> Você terá 10:00
                 minutos para concluir a confirmação.
               </div>
@@ -1041,7 +1223,7 @@ function Booking({ onDone }: { onDone: () => void }) {
                   <button
                     key={time}
                     onClick={() => setSelected(time)}
-                    className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${selected === time ? "border-[#087A92] bg-[#087A92] text-white" : "border-slate-100 hover:border-[#18AFA0]"}`}
+                    className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${selected === time ? "border-[#2563EB] bg-[#2563EB] text-white" : "border-slate-200 hover:border-[#2563EB]"}`}
                   >
                     {time}
                   </button>
@@ -1049,7 +1231,7 @@ function Booking({ onDone }: { onDone: () => void }) {
               </div>
               <Button
                 onClick={() => setStep(4)}
-                className="h-11 w-full bg-[#087A92] text-white hover:bg-[#076b80]"
+                className="h-11 w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
               >
                 Revisar agendamento
               </Button>
@@ -1059,32 +1241,32 @@ function Booking({ onDone }: { onDone: () => void }) {
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-bold">Confirme e pague</h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-600">
                   O agendamento será confirmado após o pagamento.
                 </p>
               </div>
               <div className="rounded-2xl bg-slate-50 p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-slate-500">{type}</p>
+                    <p className="text-sm text-slate-600">{type}</p>
                     <p className="mt-1 font-bold">
                       {selected === doctors[0].name
                         ? doctors[0].name
                         : selected}
                     </p>
                   </div>
-                  <Badge className="bg-[#4CCB73] text-white">R$ 280,00</Badge>
+                  <Badge className="bg-[#1D4ED8] text-white">R$ 280,00</Badge>
                 </div>
                 <div className="mt-5 grid gap-3 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2">
                   <span>
                     <strong>Data e hora</strong>
                     <br />
-                    <span className="text-slate-500">18 de junho, 09:30</span>
+                    <span className="text-slate-600">18 de junho, 09:30</span>
                   </span>
                   <span>
                     <strong>Local</strong>
                     <br />
-                    <span className="text-slate-500">
+                    <span className="text-slate-600">
                       Clínica saude · Sala 02
                     </span>
                   </span>
@@ -1095,28 +1277,28 @@ function Booking({ onDone }: { onDone: () => void }) {
                 <div className="grid grid-cols-3 gap-3">
                   <button
                     onClick={() => setMethod("Pix")}
-                    className={`rounded-xl border-2 p-4 text-left ${method === "Pix" ? "border-[#18AFA0] bg-[#18AFA0]/5" : "border-slate-100"}`}
+                    className={`rounded-xl border-2 p-4 text-left ${method === "Pix" ? "border-[#2563EB] bg-[#2563EB]/5" : "border-slate-200"}`}
                   >
                     <p className="font-bold">Pix</p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-600">
                       Aprovação imediata
                     </p>
                   </button>
                   <button
                     onClick={() => setMethod("Cartão de crédito")}
-                    className={`rounded-xl border-2 p-4 text-left ${method === "Cartão de crédito" ? "border-[#18AFA0] bg-[#18AFA0]/5" : "border-slate-100"}`}
+                    className={`rounded-xl border-2 p-4 text-left ${method === "Cartão de crédito" ? "border-[#2563EB] bg-[#2563EB]/5" : "border-slate-200"}`}
                   >
                     <p className="font-bold">Cartão de crédito</p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-600">
                       Até 6x sem juros
                     </p>
                   </button>
                   <button
                     onClick={() => setMethod("Pagar presencialmente")}
-                    className={`rounded-xl border-2 p-4 text-left ${method === "Pagar presencialmente" ? "border-[#18AFA0] bg-[#18AFA0]/5" : "border-slate-100"}`}
+                    className={`rounded-xl border-2 p-4 text-left ${method === "Pagar presencialmente" ? "border-[#2563EB] bg-[#2563EB]/5" : "border-slate-200"}`}
                   >
                     <p className="font-bold">Pagar presencialmente</p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-600">
                       Pagamento no local
                     </p>
                   </button>
@@ -1136,14 +1318,14 @@ function Booking({ onDone }: { onDone: () => void }) {
                   );
                   onDone();
                 }}
-                className="h-12 w-full bg-[#087A92] text-base text-white hover:bg-[#076b80]"
+                className="h-12 w-full bg-[#2563EB] text-base text-white hover:bg-[#1D4ED8]"
               >
                 <ShieldCheck className="mr-2 h-4 w-4" />{" "}
                 {method === "Pagar presencialmente"
                   ? "Confirmar agendamento"
                   : `Pagar com ${method}`}
               </Button>
-              <p className="text-center text-xs text-slate-400">
+              <p className="text-center text-xs text-slate-600">
                 Pagamento seguro · Seus dados estão protegidos
               </p>
             </div>
@@ -1154,17 +1336,26 @@ function Booking({ onDone }: { onDone: () => void }) {
   );
 }
 
+const appointmentStatusLabels: Record<string, string> = {
+  held: "Reserva temporária",
+  pending_payment: "Pagamento pendente",
+  confirmed: "Confirmado",
+  cancelled: "Cancelado",
+  completed: "Concluído",
+};
+
+function appointmentStatusLabel(status: string) {
+  return appointmentStatusLabels[status] ?? status;
+}
+
 function WorkspacePanel({ role, active }: { role: Role; active: string }) {
-  const [query, setQuery] = useState("");
-  const [generatedReport, setGeneratedReport] = useState<string | null>(null);
-  const [bookingPatient, setBookingPatient] = useState("");
-  const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const doctorAgenda = trpc.doctor.agenda.useQuery(undefined, {
     enabled: role === "doctor" && active === "agenda",
   });
   const operatorAgenda = trpc.operator.clinicAgenda.useQuery(undefined, {
     enabled: role === "operator" && active === "agenda",
   });
+  const agendaQuery = role === "doctor" ? doctorAgenda : operatorAgenda;
   const panel =
     active === "agenda"
       ? {
@@ -1188,17 +1379,12 @@ function WorkspacePanel({ role, active }: { role: Role; active: string }) {
               title: "Agendamento em nome do paciente",
               description: "Registre o atendimento solicitado pelo paciente.",
             };
-  const filteredPatients = [
-    "João da Silva",
-    "Maria Oliveira",
-    "Carlos Mendes",
-  ].filter(name => name.toLowerCase().includes(query.toLowerCase()));
   if (active === "schedule" && role === "operator") {
     return (
       <div className="space-y-5">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">{panel.title}</h2>
-          <p className="mt-2 text-slate-500">{panel.description}</p>
+          <p className="mt-2 text-slate-600">{panel.description}</p>
         </div>
         <Card className="border-0 shadow-sm">
           <CardContent className="p-6 text-sm text-slate-600">
@@ -1215,7 +1401,7 @@ function WorkspacePanel({ role, active }: { role: Role; active: string }) {
       <div className="space-y-5">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">{panel.title}</h2>
-          <p className="mt-2 text-slate-500">{panel.description}</p>
+          <p className="mt-2 text-slate-600">{panel.description}</p>
         </div>
         <Card className="border-0 shadow-sm">
           <CardContent className="p-6 text-sm text-slate-600">
@@ -1227,132 +1413,75 @@ function WorkspacePanel({ role, active }: { role: Role; active: string }) {
       </div>
     );
   }
-  const view =
-    active === "agenda" ? (
-      <Card className="border-0 shadow-sm">
-        <CardContent className="space-y-3 p-6">
-          {(role === "doctor" ? doctorAgenda.data : operatorAgenda.data)?.map(
-            item => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between rounded-xl border border-slate-100 p-4"
-              >
-                <span className="font-semibold">
-                  {new Date(item.starts_at).toLocaleString("pt-BR")} ·{" "}
-                  {item.status}
-                </span>
-                <span className="text-sm text-slate-500">
-                  {item.kind === "consultation" ? "Consulta" : "Exame"}
-                </span>
-              </div>
-            )
-          )}
-          {(role === "doctor"
-            ? doctorAgenda.isLoading
-            : operatorAgenda.isLoading) && (
-            <p className="text-sm text-slate-500">Carregando agenda…</p>
-          )}
-          {!(role === "doctor"
-            ? doctorAgenda.data?.length
-            : operatorAgenda.data?.length) &&
-            !(role === "doctor"
-              ? doctorAgenda.isLoading
-              : operatorAgenda.isLoading) && (
-              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-                Nenhum agendamento encontrado para este perfil.
-              </p>
-            )}
-        </CardContent>
-      </Card>
-    ) : active === "patients" ? (
-      <Card className="border-0 shadow-sm">
-        <CardContent className="space-y-4 p-6">
-          <Input
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            placeholder="Buscar paciente por nome"
-          />
-          {filteredPatients.map(name => (
-            <div
-              key={name}
-              className="flex w-full items-center justify-between rounded-xl border border-slate-100 p-4 text-left"
+  const view = (
+    <Card className="border-0 shadow-sm">
+      <CardContent className="space-y-3 p-6">
+        {agendaQuery.isError && (
+          <div
+            className="flex flex-col gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
+            role="alert"
+          >
+            <span>Não foi possível carregar a agenda.</span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={agendaQuery.isFetching}
+              onClick={() => void agendaQuery.refetch()}
             >
-              <span className="font-semibold">{name}</span>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-    ) : active === "reports" ? (
-      <Card className="border-0 shadow-sm">
-        <CardContent className="space-y-5 p-6">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input type="date" />
-            <Input type="date" />
+              Tentar novamente
+            </Button>
           </div>
-          <Button
-            onClick={() =>
-              setGeneratedReport(
-                "Relatório gerado com consultas, pacientes e taxa de presença."
-              )
-            }
-            className="bg-[#087A92] hover:bg-[#076b80]"
-          >
-            Gerar relatório
-          </Button>
-          {generatedReport && (
-            <div className="rounded-xl bg-[#18AFA0]/10 p-4 text-sm text-[#087A92]">
-              {generatedReport}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    ) : (
-      <Card className="border-0 shadow-sm">
-        <CardContent className="space-y-4 p-6">
-          <Input
-            value={bookingPatient}
-            onChange={event => setBookingPatient(event.target.value)}
-            placeholder="Nome do paciente"
-          />
-          <Select>
-            <SelectTrigger>
-              <SelectValue placeholder="Escolha o profissional" />
-            </SelectTrigger>
-            <SelectContent>
-              {doctors.map(doctor => (
-                <SelectItem key={doctor.name} value={doctor.name}>
-                  {doctor.name} · {doctor.specialty}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            disabled={!bookingPatient.trim()}
-            onClick={() => {
-              setBookingConfirmed(true);
-              toast.success("Agendamento reservado por 10 minutos.");
-            }}
-            className="bg-[#087A92] hover:bg-[#076b80]"
-          >
-            Reservar horário
-          </Button>
-          {bookingConfirmed && (
-            <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">
-              Reserva criada para {bookingPatient}; aguardando confirmação do
-              pagamento.
+        )}
+        {agendaQuery.isLoading && (
+          <p className="text-sm text-slate-600">Carregando agenda…</p>
+        )}
+        {!agendaQuery.isLoading &&
+          !agendaQuery.isError &&
+          !agendaQuery.data?.length && (
+            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+              Nenhum agendamento encontrado para este perfil.
             </p>
           )}
-        </CardContent>
-      </Card>
-    );
+        {agendaQuery.data?.map(item => (
+          <div
+            key={item.id}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/10 text-[#2563EB]">
+                <CalendarDays className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold">
+                  {new Date(item.starts_at).toLocaleString("pt-BR", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {item.kind === "consultation" ? "Consulta" : "Exame"}
+                </p>
+              </div>
+            </div>
+            <Badge
+              variant="outline"
+              className="border-slate-200 text-slate-600"
+            >
+              {appointmentStatusLabel(item.status)}
+            </Badge>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
   return (
     <div className="space-y-7">
       <div>
-        <p className="mb-2 text-sm font-medium text-[#18AFA0]">
+        <p className="mb-2 text-sm font-medium text-[#2563EB]">
           {roleLabels[role]}
         </p>
         <h2 className="text-3xl font-bold tracking-tight">{panel.title}</h2>
-        <p className="mt-2 text-slate-500">{panel.description}</p>
+        <p className="mt-2 text-slate-600">{panel.description}</p>
       </div>
       {view}
     </div>
@@ -1364,7 +1493,7 @@ function PatientHistory() {
     <div className="space-y-7">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Meus agendamentos</h2>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-600">
           Acompanhe consultas, exames e pagamentos.
         </p>
       </div>
@@ -1383,12 +1512,12 @@ function PatientHistory() {
               </div>
               <div className="flex-1">
                 <p className="font-bold">{item.title}</p>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-600">
                   {item.professional} · {item.time}
                 </p>
                 <Badge
                   variant="outline"
-                  className="mt-2 border-slate-200 text-slate-500"
+                  className="mt-2 border-slate-200 text-slate-600"
                 >
                   {item.status}
                 </Badge>
@@ -1429,6 +1558,7 @@ function AppContent({
   onChangeUnit,
   selectedUnit,
   isAdmin,
+  canManageBooking,
 }: {
   role: Role;
   userName: string;
@@ -1436,6 +1566,7 @@ function AppContent({
   onChangeUnit: () => void;
   selectedUnit: HealthcareUnit | null;
   isAdmin: boolean;
+  canManageBooking: boolean;
 }) {
   const [entryRequest] = useState(() => {
     if (typeof window === "undefined") return null;
@@ -1465,7 +1596,24 @@ function AppContent({
     };
   });
   const [active, setActive] = useState(entryRequest?.section ?? "overview");
+  const [returnToBooking, setReturnToBooking] = useState(false);
   const content = useMemo(() => active, [active]);
+  const scheduleView =
+    role === "patient" ? (
+      <div className={content === "schedule" ? "" : "hidden"}>
+        <AppointmentBooking
+          onDone={() => setActive("overview")}
+          onViewAppointments={() => setActive("history")}
+          onManagePatientProfiles={() => {
+            setReturnToBooking(true);
+            setActive("dependents");
+          }}
+          initialKind={entryRequest?.kind}
+          initialProfessionalId={entryRequest?.professionalId}
+          initialClinicId={entryRequest?.clinicId ?? selectedUnit?.id}
+        />
+      </div>
+    ) : null;
   const profileSections: ProfileSection[] = [
     "profile",
     "edit-profile",
@@ -1477,21 +1625,38 @@ function AppContent({
   const view = profileSection ? (
     <ProfilePage section={profileSection} />
   ) : content === "overview" ? (
-    <OverviewDashboard role={role} go={setActive} />
+    <OverviewDashboard
+      role={role}
+      userName={userName}
+      isGlobalAdmin={isAdmin}
+      selectedUnitId={selectedUnit?.id}
+      selectedUnitName={selectedUnit?.name}
+      go={setActive}
+    />
   ) : content === "history" ? (
     <PatientAppointments />
-  ) : content === "schedule" && role === "patient" ? (
-    <AppointmentBooking
-      onDone={() => setActive("overview")}
-      onViewAppointments={() => setActive("history")}
-      initialKind={entryRequest?.kind}
-      initialProfessionalId={entryRequest?.professionalId}
-      initialClinicId={entryRequest?.clinicId}
-    />
-  ) : content === "dependents" && role === "patient" ? (
-    <PatientProfilesManager />
+  ) : content === "schedule" && role === "patient" ? null : content ===
+      "dependents" && role === "patient" ? (
+    <div className="space-y-5">
+      {returnToBooking && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setReturnToBooking(false);
+            setActive("schedule");
+          }}
+        >
+          <ChevronLeft className="mr-2 h-4 w-4" />
+          Voltar ao agendamento
+        </Button>
+      )}
+      <PatientProfilesManager />
+    </div>
   ) : content === "adult-authorizations" && isAdmin ? (
     <AdultAuthorizationReview />
+  ) : content === "booking-settings" && canManageBooking && selectedUnit ? (
+    <ClinicBookingSettings clinicId={selectedUnit.id} />
   ) : content === "requests" && (role === "operator" || isAdmin) ? (
     <AppointmentChangeRequests />
   ) : (
@@ -1504,11 +1669,12 @@ function AppContent({
       userName={userName}
       onExit={onExit}
       onChangeUnit={onChangeUnit}
-      selectedUnit={selectedUnit}
       isAdmin={isAdmin}
+      canManageBooking={canManageBooking}
       active={active}
       setActive={setActive}
     >
+      {scheduleView}
       {profileSection && (
         <ProfileNavigation
           active={profileSection}
@@ -1535,7 +1701,7 @@ function AccountConsentGate({
   const privacyUrl = import.meta.env.VITE_PRIVACY_URL?.trim();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7fbfb] p-5">
+    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-5">
       <Card className="w-full max-w-xl border-0 shadow-sm">
         <CardHeader>
           <CardTitle>Revise os consentimentos da sua conta</CardTitle>
@@ -1561,7 +1727,7 @@ function AccountConsentGate({
                 type="checkbox"
                 checked={termsAccepted}
                 onChange={event => setTermsAccepted(event.target.checked)}
-                className="mt-1 accent-[#087A92]"
+                className="mt-1 accent-[#2563EB]"
               />
               <span>
                 Li e aceito{" "}
@@ -1570,7 +1736,7 @@ function AccountConsentGate({
                     href={termsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-[#087A92] underline"
+                    className="font-semibold text-[#2563EB] underline"
                   >
                     os Termos de Uso
                   </a>
@@ -1585,7 +1751,7 @@ function AccountConsentGate({
                 type="checkbox"
                 checked={privacyAccepted}
                 onChange={event => setPrivacyAccepted(event.target.checked)}
-                className="mt-1 accent-[#087A92]"
+                className="mt-1 accent-[#2563EB]"
               />
               <span>
                 Li e aceito{" "}
@@ -1594,7 +1760,7 @@ function AccountConsentGate({
                     href={privacyUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-[#087A92] underline"
+                    className="font-semibold text-[#2563EB] underline"
                   >
                     a Política de Privacidade
                   </a>
@@ -1614,7 +1780,7 @@ function AccountConsentGate({
             type="button"
             disabled={pending || !termsAccepted || !privacyAccepted}
             onClick={onAccept}
-            className="w-full bg-[#087A92] hover:bg-[#076b80]"
+            className="w-full bg-[#2563EB] hover:bg-[#1D4ED8]"
           >
             {pending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
             Confirmar consentimentos
@@ -1648,23 +1814,66 @@ export default function Home() {
   const [showHub, setShowHub] = useState(
     () => !localStorage.getItem("GGL saude-unit")
   );
-  const [selectedUnit, setSelectedUnit] = useState<HealthcareUnit | null>(
-    () => {
-      const unitId = localStorage.getItem("GGL saude-unit");
-      return healthcareUnits.find(unit => unit.id === unitId) ?? null;
-    }
+  const [selectedUnit, setSelectedUnit] = useState<HealthcareUnit | null>(null);
+  const [selectedUnitLoaded, setSelectedUnitLoaded] = useState(
+    () => !localStorage.getItem("GGL saude-unit")
   );
+  useEffect(() => {
+    const unitId = localStorage.getItem("GGL saude-unit");
+    if (!unitId) return;
+    let active = true;
+    void (async () => {
+      try {
+        const [catalog, professionalsResult] = await Promise.all([
+          listClinicCatalog(),
+          supabase
+            .from("professionals")
+            .select("clinic_id, specialty")
+            .eq("clinic_id", unitId)
+            .eq("active", true),
+        ]);
+        if (!active) return;
+        if (professionalsResult.error) throw professionalsResult.error;
+        const clinic = catalog.clinics.find(item => item.id === unitId);
+        if (!clinic) {
+          localStorage.removeItem("GGL saude-unit");
+          setShowHub(true);
+          return;
+        }
+        setSelectedUnit({
+          ...clinic,
+          specialties: Array.from(
+            new Set(
+              (professionalsResult.data ?? []).map(item => item.specialty)
+            )
+          ),
+        });
+      } catch (error) {
+        if (!active) return;
+        console.error("[Home] Could not restore selected clinic:", error);
+        localStorage.removeItem("GGL saude-unit");
+        setShowHub(true);
+      } finally {
+        if (active) setSelectedUnitLoaded(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
   const role: Role | null = user
-    ? user.role === "doctor"
+    ? user.role === "doctor" || user.role === "health_professional"
       ? "doctor"
-      : user.role === "operator" || user.role === "admin"
+      : user.role === "receptionist" ||
+          user.role === "clinic_admin" ||
+          user.role === "global_admin"
         ? "operator"
         : "patient"
     : null;
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center text-sm text-slate-600">
         Verificando sua sessão…
       </div>
     );
@@ -1672,7 +1881,7 @@ export default function Home() {
 
   if (hasSession && error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7fbfb] p-5">
+      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-5">
         <Card className="w-full max-w-xl border-0 shadow-sm">
           <CardHeader>
             <CardTitle>Não foi possível carregar seu perfil</CardTitle>
@@ -1683,7 +1892,7 @@ export default function Home() {
               respondeu. Verifique se as migrações do banco foram aplicadas e
               tente novamente.
             </p>
-            <details className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+            <details className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
               <summary className="cursor-pointer font-semibold">
                 Detalhes técnicos
               </summary>
@@ -1695,7 +1904,7 @@ export default function Home() {
               <Button
                 type="button"
                 onClick={() => void refresh()}
-                className="bg-[#087A92] hover:bg-[#076b80]"
+                className="bg-[#2563EB] hover:bg-[#1D4ED8]"
               >
                 Tentar novamente
               </Button>
@@ -1768,14 +1977,14 @@ export default function Home() {
   }
   if (accountConsent.isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center text-sm text-slate-600">
         Verificando suas autorizações…
       </div>
     );
   }
   if (accountConsent.isError) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7fbfb] p-5">
+      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-5">
         <Card className="w-full max-w-xl border-0 shadow-sm">
           <CardHeader>
             <CardTitle>
@@ -1790,7 +1999,7 @@ export default function Home() {
             <Button
               type="button"
               onClick={() => void accountConsent.refetch()}
-              className="bg-[#087A92] hover:bg-[#076b80]"
+              className="bg-[#2563EB] hover:bg-[#1D4ED8]"
             >
               Tentar novamente
             </Button>
@@ -1806,6 +2015,13 @@ export default function Home() {
         error={acceptAccountConsent.error?.message}
         onAccept={() => acceptAccountConsent.mutate()}
       />
+    );
+  }
+  if (!selectedUnitLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-slate-600">
+        Carregando a clínica selecionada…
+      </div>
     );
   }
   if (showHub)
@@ -1840,7 +2056,10 @@ export default function Home() {
       role={role}
       userName={user.name?.trim() || "Usuário"}
       selectedUnit={selectedUnit}
-      isAdmin={user.role === "admin"}
+      isAdmin={user.role === "global_admin"}
+      canManageBooking={
+        user.role === "clinic_admin" || user.role === "global_admin"
+      }
       onChangeUnit={() => {
         setShowHub(true);
         navigate("/");

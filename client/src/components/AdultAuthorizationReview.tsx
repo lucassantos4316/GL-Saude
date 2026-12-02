@@ -19,7 +19,7 @@ export default function AdultAuthorizationReview() {
 
   if (requests.isLoading) {
     return (
-      <div className="flex items-center gap-2 py-8 text-sm text-slate-500" role="status">
+      <div className="flex items-center gap-2 py-8 text-sm text-slate-600" role="status">
         <LoaderCircle className="h-4 w-4 animate-spin" /> Carregando solicitações…
       </div>
     );
@@ -37,7 +37,7 @@ export default function AdultAuthorizationReview() {
     <div className="mx-auto max-w-4xl space-y-7">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Autorizações de pacientes adultos</h2>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-600">
           Confirme o consentimento diretamente com o paciente antes de liberar o acesso do responsável.
         </p>
       </div>
@@ -56,7 +56,7 @@ export default function AdultAuthorizationReview() {
             </p>
           )}
           {!requests.data?.length && (
-            <p className="text-sm text-slate-500">Não há solicitações de autorização pendentes.</p>
+            <p className="text-sm text-slate-600">Não há solicitações de autorização pendentes.</p>
           )}
           {requests.data?.map((request) => {
             const checked = verifiedIds.includes(request.patient_profile_id);
@@ -65,17 +65,17 @@ export default function AdultAuthorizationReview() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{request.patient_name}</p>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-slate-600">
                       {request.relationship} · Nascimento: {new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" }).format(new Date(`${request.patient_birth_date}T00:00:00`))}
                     </p>
                     <p className="mt-2 text-sm">E-mail do paciente: {request.consent_email}</p>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-slate-600">
                       Conta responsável: {request.account_owner_name}{request.account_owner_email ? ` · ${request.account_owner_email}` : ""}
                     </p>
                   </div>
                   <Badge variant="outline" className="w-fit border-amber-200 bg-amber-50 text-amber-800">Pendente</Badge>
                 </div>
-                <label className="flex items-start gap-2 text-sm text-slate-700">
+                <label className="flex items-start gap-2 text-sm text-slate-600">
                   <input
                     type="checkbox"
                     checked={checked}
@@ -84,7 +84,7 @@ export default function AdultAuthorizationReview() {
                         ? [...current, request.patient_profile_id]
                         : current.filter((id) => id !== request.patient_profile_id)
                     )}
-                    className="mt-1 accent-[#087A92]"
+                    className="mt-1 accent-[#2563EB]"
                   />
                   Confirmo que validei o consentimento expresso do paciente e a documentação exigida pela clínica.
                 </label>
@@ -92,7 +92,7 @@ export default function AdultAuthorizationReview() {
                   type="button"
                   disabled={!checked || verify.isPending}
                   onClick={() => verify.mutate({ profileId: request.patient_profile_id })}
-                  className="bg-[#087A92] hover:bg-[#076b80]"
+                  className="bg-[#2563EB] hover:bg-[#1D4ED8]"
                 >
                   {verify.isPending
                     ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />

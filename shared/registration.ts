@@ -4,6 +4,15 @@ export function onlyDigits(value: string) {
   return value.replace(/\D/g, "");
 }
 
+export function isFullName(value: string) {
+  return value.trim().split(/\s+/).filter(Boolean).length >= 2;
+}
+
+export function isValidBrazilianPhone(value: string) {
+  const phone = onlyDigits(value);
+  return /^[1-9]{2}9\d{8}$/.test(phone);
+}
+
 export function isValidCpf(value: string) {
   const cpf = onlyDigits(value);
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;

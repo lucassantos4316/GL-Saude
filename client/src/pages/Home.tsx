@@ -17,6 +17,8 @@ import { StaffBooking } from "@/components/staff/StaffBooking";
 import { ClinicTeamManager } from "@/components/staff/ClinicTeamManager";
 import PublicLanding from "@/pages/PublicLanding";
 import { trpc } from "@/lib/trpc";
+// Dados ilustrativos só para quando o Supabase não está configurado.
+const DemoContent = React.lazy(() => import("@/pages/DemoMode"));
 import { ProfileNavigation, ProfilePage } from "@/components/ProfilePages";
 import type { ProfileSection } from "@/components/ProfilePages";
 import { clearAuthState } from "@shared/authFlow";
@@ -24,7 +26,7 @@ import { CURRENT_CONSENT_VERSION } from "@shared/registration";
 import { BrandLogo } from "@/components/BrandLogo";
 import ClinicHub, { type HealthcareUnit } from "@/pages/ClinicHub";
 import { listClinicCatalog } from "@/lib/clinicCatalog";
-import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -445,6 +447,7 @@ function AppContent({
   selectedUnit,
   isAdmin,
   canManageBooking,
+  demoMode = false,
 }: {
   role: Role;
   userName: string;
@@ -453,6 +456,7 @@ function AppContent({
   selectedUnit: HealthcareUnit | null;
   isAdmin: boolean;
   canManageBooking: boolean;
+  demoMode?: boolean;
 }) {
   const [entryRequest] = useState(() => {
     if (typeof window === "undefined") return null;
@@ -508,7 +512,17 @@ function AppContent({
   const profileSection = profileSections.includes(content as ProfileSection)
     ? (content as ProfileSection)
     : null;
-  const view = profileSection ? (
+  const view = demoMode ? (
+    <React.Suspense
+      fallback={
+        <p className="text-sm text-slate-600" role="status">
+          Carregando demonstração…
+        </p>
+      }
+    >
+      <DemoContent role={role} active={content} go={setActive} />
+    </React.Suspense>
+  ) : profileSection ? (
     <ProfilePage section={profileSection} />
   ) : content === "overview" ? (
     <OverviewDashboard
@@ -567,7 +581,16 @@ function AppContent({
       active={active}
       setActive={setActive}
     >
-      {scheduleView}
+      {demoMode ? (
+        <p
+          className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          role="status"
+        >
+          Demonstração: dados de exemplo. Nenhuma alteração será salva.
+        </p>
+      ) : (
+        scheduleView
+      )}
       {profileSection && (
         <ProfileNavigation
           active={profileSection}
@@ -688,6 +711,7 @@ export default function Home() {
   const [location, navigate] = useLocation();
   const routePath = location.split("?")[0];
   const { user, logout, loading, error, hasSession, refresh } = useAuth();
+  const [demoRole, setDemoRole] = useState<Role | null>(null);
   const utils = trpc.useUtils();
   const accountConsent = trpc.accountConsent.current.useQuery(undefined, {
     enabled: Boolean(user),
@@ -772,6 +796,26 @@ export default function Home() {
     );
   }
 
+  if (!isSupabaseConfigured && demoRole) {
+    const demoNames: Record<Role, string> = {
+      patient: "Paciente demonstração",
+      doctor: "Médico demonstração",
+      operator: "Operador demonstração",
+    };
+    return (
+      <AppContent
+        role={demoRole}
+        userName={demoNames[demoRole]}
+        selectedUnit={null}
+        isAdmin={false}
+        canManageBooking={false}
+        demoMode
+        onChangeUnit={() => toast.info("A seleção de unidade estará disponível com a configuração do Supabase.")}
+        onExit={() => setDemoRole(null)}
+      />
+    );
+  }
+
   if (hasSession && error) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background p-5">
@@ -828,8 +872,13 @@ export default function Home() {
     );
   }
 
-  if (!user || !role) {
-    if (routePath === "/" && !forceLogin && !recoveringPassword) {
+  if (forceLogin || recoveringPassword || !user || !role) {
+    if (
+      (!user || !role) &&
+      routePath === "/" &&
+      !forceLogin &&
+      !recoveringPassword
+    ) {
       return (
         <PublicLanding
           onLogin={() => navigate("/entrar")}
@@ -865,6 +914,7 @@ export default function Home() {
         key={routePath}
         initialMode={routePath === "/cadastro" ? "sign_up" : "sign_in"}
         onBackToHome={() => navigate("/")}
+        onEnterDemo={setDemoRole}
       />
     );
   }

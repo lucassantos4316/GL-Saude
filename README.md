@@ -31,7 +31,8 @@ pnpm dev               # http://localhost:3000
 |---|---|
 | `pnpm dev` | Servidor com Vite em modo desenvolvimento |
 | `pnpm check` | Verificação de tipos (`tsc --noEmit`) |
-| `pnpm test` | Testes (Vitest) |
+| `pnpm test` | Todos os testes (unitários e de integração) |
+| `pnpm test:integration` | Só os testes de integração do banco |
 | `pnpm build` | Build do cliente e do servidor em `dist/` |
 | `pnpm start` | Executa o build de produção |
 | `pnpm seed:demo-doctors` | Cria os médicos de demonstração (exige `SUPABASE_SERVICE_ROLE_KEY` no ambiente do terminal, nunca no `.env`) |
@@ -48,6 +49,20 @@ npx supabase db push --linked
 ```
 
 Depois de mudar o esquema, atualize `client/src/lib/database.types.ts`.
+
+### Testes de integração
+
+`server/integration/` testa o banco de verdade sem Docker: cada arquivo sobe um
+Postgres em memória ([PGlite](https://pglite.dev)), recria o que o Supabase
+oferece (papéis `anon`/`authenticated`, `auth.users`, `auth.uid()`, privilégios
+padrão) e aplica **todas** as migrations em ordem. Os testes executam como
+visitante, paciente, médico, recepção e administradores para verificar RLS e
+funções SQL: cadastro, dependentes, disponibilidade, ciclo do agendamento,
+expiração, cancelamentos, agendamento pela recepção, relatórios e equipe.
+
+Eles não cobrem a camada HTTP do Supabase (PostgREST/GoTrue). Toda migration
+nova é validada automaticamente: se ela quebrar ao ser aplicada do zero, os
+testes falham.
 
 ### Ciclo de um agendamento
 

@@ -22,6 +22,6 @@ Estado atualizado após as fases 1–5 de melhorias (dezembro/2026).
 - [ ] Notificações por e-mail: confirmação, cancelamento e lembretes de 24 h e 1 h (`server/notificationService.ts` já monta a fila).
 - [ ] Marcar falta (no-show) e política de reembolso.
 - [ ] Documentos clínicos criados pelo médico (o RLS já permite; falta a tela).
-- [ ] Testes de integração contra um Supabase local (RLS e funções SQL).
+- [x] Testes de integração do banco (RLS e funções SQL) com PGlite, rodando na CI.
 - [ ] No painel do Supabase: proteção contra senhas vazadas, CAPTCHA e `pg_cron`.
 - [ ] Dividir componentes grandes (`AppointmentBooking`, `OverviewDashboard`, `SupabaseLogin`).

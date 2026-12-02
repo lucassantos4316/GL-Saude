@@ -52,7 +52,7 @@ export function DoctorTeamGrid({
                 className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/45 to-transparent" />
-              <Badge className="absolute left-4 top-4 border-0 bg-white/95 text-[#1D4ED8] shadow-sm hover:bg-white">
+              <Badge className="absolute left-4 top-4 border-0 bg-white/95 text-primary-strong shadow-sm hover:bg-white">
                 {professional.specialty}
               </Badge>
             </div>
@@ -68,7 +68,7 @@ export function DoctorTeamGrid({
                   </p>
                 </div>
                 {professional.is_demo && (
-                  <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#1D4ED8]">
+                  <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-primary-strong">
                     Perfil demonstrativo
                   </span>
                 )}
@@ -82,7 +82,7 @@ export function DoctorTeamGrid({
 
               <div className="mt-4 space-y-2 text-sm text-slate-600">
                 <p className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 font-medium text-slate-700">
-                  <Building2 className="h-4 w-4 shrink-0 text-[#2563EB]" />
+                  <Building2 className="h-4 w-4 shrink-0 text-primary" />
                   Atendimento: {clinic?.name ?? "Clínica não informada"}
                 </p>
                 {clinic?.city && (
@@ -110,7 +110,7 @@ export function DoctorTeamGrid({
                   onClick={() =>
                     onBook(professional.id, professional.clinic_id)
                   }
-                  className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                  className="bg-primary text-white hover:bg-primary-strong"
                 >
                   Agendar consulta
                   <ArrowRight className="ml-2 h-4 w-4" />

@@ -22,7 +22,7 @@ const roleLabels: Record<string, string> = {
   health_professional: "Profissional de saúde",
   receptionist: "Recepcionista",
   clinic_admin: "Administrador da clínica",
-  global_admin: "Administrador geral do GL Saúde",
+  global_admin: "Administrador geral do GGL saude",
   user: "Usuário",
 };
 
@@ -48,7 +48,7 @@ export function ProfileNavigation({
             onClick={() => onSelect(section.id)}
             className={
               active === section.id
-                ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                ? "bg-primary text-white hover:bg-primary-strong"
                 : "border-slate-200"
             }
           >
@@ -104,7 +104,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
           <p className="text-sm text-slate-600">
             Entre com sua conta para consultar e atualizar os dados do perfil.
           </p>
-          <Button type="button" onClick={startLogin} className="bg-[#2563EB] hover:bg-[#1D4ED8]">
+          <Button type="button" onClick={startLogin} className="bg-primary hover:bg-primary-strong">
             Entrar
           </Button>
         </CardContent>
@@ -122,7 +122,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <p className="mb-2 text-sm font-medium text-[#2563EB]">Minha conta</p>
+        <p className="mb-2 text-sm font-medium text-primary">Minha conta</p>
         <h2 className="text-3xl font-bold tracking-tight">
           {section === "profile"
             ? "Perfil"
@@ -177,7 +177,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
               <Button
                 type="submit"
                 disabled={updateProfile.isPending}
-                className="bg-[#2563EB] hover:bg-[#1D4ED8]"
+                className="bg-primary hover:bg-primary-strong"
               >
                 {updateProfile.isPending && (
                   <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
@@ -190,13 +190,13 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
       ) : section === "profile" ? (
         <Card className="border-0 shadow-sm">
           <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/10 text-[#2563EB]">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
               <UserRound className="h-8 w-8" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="text-xl font-bold">{fullName}</h3>
               <p className="mt-1 truncate text-sm text-slate-600">{emailAddress}</p>
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/10 px-3 py-1 text-xs font-semibold text-[#2563EB]">
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                 {roleLabels[user.role] ?? "Usuário"}
               </span>

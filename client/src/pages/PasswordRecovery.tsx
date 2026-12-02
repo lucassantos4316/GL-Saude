@@ -47,14 +47,14 @@ export default function PasswordRecovery() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-8 text-slate-900 sm:px-6">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-slate-900 sm:px-6">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center sm:mb-10">
           <BrandLogo />
         </div>
 
         <header className="mb-6 text-center">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2563EB]">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
             Recuperação de senha
           </p>
           <h1 className="text-3xl font-bold tracking-tight">
@@ -95,7 +95,7 @@ export default function PasswordRecovery() {
               <Button
                 type="submit"
                 disabled={submitting}
-                className="h-12 w-full bg-[#2563EB] text-base text-white hover:bg-[#1D4ED8]"
+                className="h-12 w-full bg-primary text-base text-white hover:bg-primary-strong"
               >
                 {submitting && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
                 Enviar link de recuperação
@@ -107,7 +107,7 @@ export default function PasswordRecovery() {
         <div className="mt-6 text-center">
           <Link
             href="/entrar"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563EB] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Voltar para o login

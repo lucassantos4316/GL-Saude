@@ -101,7 +101,7 @@ export function StaffAppointmentActions({
           <Button
             type="button"
             size="sm"
-            className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+            className="bg-primary text-white hover:bg-primary-strong"
             disabled={pending}
             onClick={() => confirm.mutate({ appointmentId: appointment.id })}
           >
@@ -119,7 +119,7 @@ export function StaffAppointmentActions({
                 <input
                   id={paymentId}
                   type="checkbox"
-                  className="h-4 w-4 accent-[#2563EB]"
+                  className="h-4 w-4 accent-primary"
                   checked={paymentReceived}
                   onChange={event => setPaymentReceived(event.target.checked)}
                 />

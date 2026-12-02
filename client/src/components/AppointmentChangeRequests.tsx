@@ -85,7 +85,7 @@ export default function AppointmentChangeRequests() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm font-semibold text-[#2563EB]">
+        <p className="text-sm font-semibold text-primary">
           Operação da clínica
         </p>
         <h2 className="mt-1 text-3xl font-bold tracking-tight">
@@ -184,7 +184,7 @@ export default function AppointmentChangeRequests() {
                             resolutionNotes[request.id] || undefined,
                         })
                       }
-                      className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="bg-primary text-white hover:bg-primary-strong"
                     >
                       {resolveRequest.isPending ? (
                         <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />

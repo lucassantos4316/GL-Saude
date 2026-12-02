@@ -282,7 +282,7 @@ export function StaffAgenda({
                   key={item.id}
                   className="flex flex-wrap items-start gap-4 p-4"
                 >
-                  <div className="w-16 shrink-0 text-lg font-bold text-[#2563EB]">
+                  <div className="w-16 shrink-0 text-lg font-bold text-primary">
                     {formatTime(item.starts_at, timezone)}
                   </div>
                   <div className="min-w-0 flex-1">

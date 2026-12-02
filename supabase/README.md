@@ -1,4 +1,4 @@
-# Supabase setup for GL Saúde
+# Supabase setup for GGL saude
 
 The app now uses Supabase Auth and Postgres as its application identity and data store. The old MySQL/Drizzle migrations remain in `drizzle/` as historical material; they are not applied by the app. This change does not copy existing MySQL records into Supabase.
 

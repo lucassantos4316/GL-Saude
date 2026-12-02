@@ -84,7 +84,7 @@ export default function AdultAuthorizationReview() {
                         ? [...current, request.patient_profile_id]
                         : current.filter((id) => id !== request.patient_profile_id)
                     )}
-                    className="mt-1 accent-[#2563EB]"
+                    className="mt-1 accent-primary"
                   />
                   Confirmo que validei o consentimento expresso do paciente e a documentação exigida pela clínica.
                 </label>
@@ -92,7 +92,7 @@ export default function AdultAuthorizationReview() {
                   type="button"
                   disabled={!checked || verify.isPending}
                   onClick={() => verify.mutate({ profileId: request.patient_profile_id })}
-                  className="bg-[#2563EB] hover:bg-[#1D4ED8]"
+                  className="bg-primary hover:bg-primary-strong"
                 >
                   {verify.isPending
                     ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />

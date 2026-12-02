@@ -209,7 +209,7 @@ function AppointmentCard({
   return (
     <article className="space-y-4 p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="rounded-xl bg-[#2563EB]/10 p-3 text-[#2563EB]">
+        <div className="rounded-xl bg-primary/10 p-3 text-primary">
           <CalendarClock className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
@@ -285,7 +285,7 @@ function AppointmentCard({
           {canSubmitReservation && (
             <Button
               type="button"
-              className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+              className="bg-primary text-white hover:bg-primary-strong"
               disabled={submitReservation.isPending}
               onClick={() =>
                 submitReservation.mutate({ appointmentId: appointment.id })
@@ -409,8 +409,8 @@ function AppointmentCard({
                   onClick={() => setSelectedStart(slot.starts_at)}
                   className={`rounded-lg border px-3 py-2 text-left text-xs ${
                     selectedStart === slot.starts_at
-                      ? "border-[#2563EB] bg-[#2563EB] text-white"
-                      : "border-slate-200 bg-white hover:border-[#2563EB]"
+                      ? "border-primary bg-primary text-white"
+                      : "border-slate-200 bg-white hover:border-primary"
                   }`}
                 >
                   {formatDate(slot.starts_at, slot.timezone, {
@@ -466,7 +466,7 @@ function AppointmentCard({
                 changeRequest.isPending
               }
               onClick={submitReschedule}
-              className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+              className="bg-primary text-white hover:bg-primary-strong"
             >
               {changeRequest.isPending && (
                 <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
@@ -481,7 +481,7 @@ function AppointmentCard({
         <div className="grid gap-5 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
           <section>
             <h4 className="flex items-center gap-2 font-semibold">
-              <WalletCards className="h-4 w-4 text-[#2563EB]" /> Pagamentos
+              <WalletCards className="h-4 w-4 text-primary" /> Pagamentos
             </h4>
             {appointment.payments.length ? (
               <ul className="mt-2 space-y-2 text-sm text-slate-600">
@@ -508,7 +508,7 @@ function AppointmentCard({
           </section>
           <section>
             <h4 className="flex items-center gap-2 font-semibold">
-              <FileText className="h-4 w-4 text-[#2563EB]" /> Orientações e
+              <FileText className="h-4 w-4 text-primary" /> Orientações e
               documentos
             </h4>
             {documents.isLoading ? (
@@ -530,7 +530,7 @@ function AppointmentCard({
                           current === document.id ? null : document.id
                         )
                       }
-                      className="text-left text-sm font-semibold text-[#2563EB] hover:underline"
+                      className="text-left text-sm font-semibold text-primary hover:underline"
                     >
                       {document.title}
                     </button>
@@ -671,7 +671,7 @@ export default function PatientAppointments() {
   return (
     <div className="space-y-7">
       <div>
-        <p className="text-sm font-semibold text-[#2563EB]">Área do paciente</p>
+        <p className="text-sm font-semibold text-primary">Área do paciente</p>
         <h2 className="mt-1 text-3xl font-bold tracking-tight">
           Meus agendamentos
         </h2>

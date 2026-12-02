@@ -537,7 +537,7 @@ export default function OverviewDashboard({
                 {query.isLoading ? "…" : metric.value}
               </p>
             </div>
-            <div className="rounded-2xl bg-gradient-to-br from-[#2563EB]/10 to-[#2563EB]/15 p-3 text-[#2563EB]">
+            <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-primary/15 p-3 text-primary">
               <metric.icon className="h-5 w-5" />
             </div>
           </CardContent>
@@ -720,9 +720,9 @@ export default function OverviewDashboard({
         </p>
         {dateRange && (
           <div className="grid gap-3 pt-2 sm:grid-cols-2">
-            <div className="rounded-xl bg-[#2563EB]/5 p-3">
+            <div className="rounded-xl bg-primary/5 p-3">
               <p className="text-xs text-slate-600">Período selecionado</p>
-              <p className="mt-1 font-semibold text-[#2563EB]">
+              <p className="mt-1 font-semibold text-primary">
                 {currentPeriodConsultations}{" "}
                 {currentPeriodConsultations === 1 ? "consulta" : "consultas"}
               </p>
@@ -918,7 +918,7 @@ export default function OverviewDashboard({
             key={appointment.id}
             className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#2563EB]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <CalendarDays className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -944,14 +944,14 @@ export default function OverviewDashboard({
             <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
               <Badge
                 variant="outline"
-                className="border-[#E2E8F0] bg-white text-[#2563EB]"
+                className="border-border bg-white text-primary"
               >
                 {appointmentStatusLabel(appointment.status)}
               </Badge>
               <Button
                 type="button"
                 variant="link"
-                className="h-auto p-0 text-[#2563EB]"
+                className="h-auto p-0 text-primary"
                 onClick={() => go(isPatient ? "history" : "agenda")}
               >
                 Ver detalhes
@@ -1000,7 +1000,7 @@ export default function OverviewDashboard({
               key={appointment.id}
               className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#2563EB]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Stethoscope className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -1022,7 +1022,7 @@ export default function OverviewDashboard({
               </div>
               <Badge
                 variant="outline"
-                className="border-[#E2E8F0] bg-white text-[#2563EB]"
+                className="border-border bg-white text-primary"
               >
                 Concluída
               </Badge>
@@ -1069,14 +1069,14 @@ export default function OverviewDashboard({
 
     return (
       <div className="-mx-4 -mt-4 space-y-8 sm:-mx-8 sm:-mt-8">
-        <section className="relative overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#2563EB] to-[#2563EB] text-white">
+        <section className="relative overflow-hidden bg-gradient-to-br from-foreground via-primary to-primary text-white">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full border border-white/10 bg-white/5 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-[#1D4ED8]/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-primary-strong/15 blur-3xl"
           />
           <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div className="relative z-10">
@@ -1095,7 +1095,7 @@ export default function OverviewDashboard({
                 <Button
                   type="button"
                   onClick={() => go("schedule")}
-                  className="h-12 bg-white px-5 font-semibold text-[#2563EB] hover:bg-slate-100"
+                  className="h-12 bg-white px-5 font-semibold text-primary hover:bg-slate-100"
                 >
                   <CalendarDays className="mr-2 h-4 w-4" />
                   Agendar novo atendimento
@@ -1115,7 +1115,7 @@ export default function OverviewDashboard({
             <Card className="relative border-0 bg-white text-slate-900 shadow-2xl">
               <CardContent className="space-y-5 p-6 sm:p-8">
                 <div>
-                  <p className="text-sm font-semibold text-[#2563EB]">
+                  <p className="text-sm font-semibold text-primary">
                     Acompanhe sua jornada
                   </p>
                   <h3 className="mt-1 text-2xl font-bold tracking-tight">
@@ -1129,7 +1129,7 @@ export default function OverviewDashboard({
                     Carregando seus atendimentos…
                   </p>
                 ) : nextAppointment ? (
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#EFF6FF] p-4">
+                  <div className="rounded-2xl border border-border bg-secondary p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-semibold text-slate-900">
@@ -1153,11 +1153,11 @@ export default function OverviewDashboard({
                           }).format(new Date(nextAppointment.starts_at))}
                         </p>
                       </div>
-                      <CalendarDays className="h-5 w-5 shrink-0 text-[#2563EB]" />
+                      <CalendarDays className="h-5 w-5 shrink-0 text-primary" />
                     </div>
                     <Badge
                       variant="outline"
-                      className="mt-3 border-[#E2E8F0] bg-white text-[#2563EB]"
+                      className="mt-3 border-border bg-white text-primary"
                     >
                       {appointmentStatusLabel(nextAppointment.status)}
                     </Badge>
@@ -1173,9 +1173,9 @@ export default function OverviewDashboard({
                   <button
                     type="button"
                     onClick={() => go("schedule")}
-                    className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-[#2563EB] hover:bg-[#2563EB]/5"
+                    className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-primary hover:bg-primary/5"
                   >
-                    <span className="rounded-lg bg-[#2563EB]/10 p-2 text-[#2563EB]">
+                    <span className="rounded-lg bg-primary/10 p-2 text-primary">
                       <CalendarDays className="h-5 w-5" />
                     </span>
                     <span className="font-semibold">Nova consulta</span>
@@ -1184,9 +1184,9 @@ export default function OverviewDashboard({
                   <button
                     type="button"
                     onClick={() => go("history")}
-                    className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-[#2563EB] hover:bg-[#2563EB]/5"
+                    className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-primary hover:bg-primary/5"
                   >
-                    <span className="rounded-lg bg-[#2563EB]/10 p-2 text-[#2563EB]">
+                    <span className="rounded-lg bg-primary/10 p-2 text-primary">
                       <Clock3 className="h-5 w-5" />
                     </span>
                     <span className="font-semibold">Ver histórico</span>
@@ -1217,14 +1217,14 @@ export default function OverviewDashboard({
 
   return (
     <div className="-mx-4 -mt-4 space-y-8 sm:-mx-8 sm:-mt-8">
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#2563EB] to-[#2563EB] text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-foreground via-primary to-primary text-white">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full border border-white/10 bg-white/5 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-[#1D4ED8]/15 blur-3xl"
+          className="pointer-events-none absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-primary-strong/15 blur-3xl"
         />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div className="relative z-10">
@@ -1250,7 +1250,7 @@ export default function OverviewDashboard({
             <Button
               type="button"
               onClick={() => go("agenda")}
-              className="mt-8 h-12 bg-white px-5 font-semibold text-[#2563EB] hover:bg-slate-100"
+              className="mt-8 h-12 bg-white px-5 font-semibold text-primary hover:bg-slate-100"
             >
               <CalendarDays className="mr-2 h-4 w-4" />
               {role === "doctor" ? "Abrir minha agenda" : "Abrir agenda"}
@@ -1259,7 +1259,7 @@ export default function OverviewDashboard({
           <Card className="relative border-0 bg-white text-slate-900 shadow-2xl">
             <CardContent className="space-y-5 p-6 sm:p-8">
               <div>
-                <p className="text-sm font-semibold text-[#2563EB]">
+                <p className="text-sm font-semibold text-primary">
                   {role === "doctor"
                     ? "Agenda profissional"
                     : "Visão da unidade"}
@@ -1275,7 +1275,7 @@ export default function OverviewDashboard({
                   Carregando agenda autorizada…
                 </p>
               ) : upcoming[0] ? (
-                <div className="rounded-2xl border border-[#E2E8F0] bg-[#EFF6FF] p-4">
+                <div className="rounded-2xl border border-border bg-secondary p-4">
                   <p className="font-semibold">
                     {getProfessional(upcoming[0])?.display_name ??
                       (upcoming[0].kind === "consultation"
@@ -1298,7 +1298,7 @@ export default function OverviewDashboard({
                   </p>
                   <Badge
                     variant="outline"
-                    className="mt-3 border-[#E2E8F0] bg-white text-[#2563EB]"
+                    className="mt-3 border-border bg-white text-primary"
                   >
                     {appointmentStatusLabel(upcoming[0].status)}
                   </Badge>
@@ -1312,7 +1312,7 @@ export default function OverviewDashboard({
               )}
               {role === "operator" && unitContextLabel && (
                 <div className="flex items-center gap-2 text-sm text-slate-600">
-                  <Building2 className="h-4 w-4 text-[#2563EB]" />
+                  <Building2 className="h-4 w-4 text-primary" />
                   {isGlobalAdmin ? "Filtro de unidade:" : "Unidade:"}{" "}
                   {unitContextLabel}
                 </div>

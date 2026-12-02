@@ -94,18 +94,18 @@ export default function ClinicHub({
   }, [query, units]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-background text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
           <BrandLogo />
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-full bg-[#EFF6FF] px-4 py-2 text-sm font-medium text-[#2563EB] sm:flex">
+            <div className="hidden items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-primary sm:flex">
               <HeartPulse className="h-4 w-4" />
               Cuidado conectado
             </div>
             <Button
               onClick={onBackToLogin}
-              className="h-10 bg-[#2563EB] px-4 text-white hover:bg-[#1D4ED8]"
+              className="h-10 bg-primary px-4 text-white hover:bg-primary-strong"
             >
               Voltar ao login
             </Button>
@@ -114,9 +114,9 @@ export default function ClinicHub({
       </header>
 
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
-        <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#2563EB] px-6 py-9 text-white shadow-[0_24px_70px_rgba(37, 99, 235,0.18)] sm:px-10 sm:py-12">
+        <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary-strong via-primary to-primary px-6 py-9 text-white shadow-[0_24px_70px_rgba(37, 99, 235,0.18)] sm:px-10 sm:py-12">
           <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -bottom-36 right-1/4 h-72 w-72 rounded-full bg-[#1D4ED8]/20 blur-3xl" />
+          <div className="absolute -bottom-36 right-1/4 h-72 w-72 rounded-full bg-primary-strong/20 blur-3xl" />
           <div className="relative max-w-2xl">
             <Badge className="mb-5 border-white/20 bg-white/10 text-white hover:bg-white/10">
               <Building2 className="mr-2 h-3.5 w-3.5" />
@@ -142,7 +142,7 @@ export default function ClinicHub({
         <section className="mt-10">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563EB]">
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
                 Unidades disponíveis
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight">
@@ -203,7 +203,7 @@ export default function ClinicHub({
                             className="h-12 w-12 rounded-2xl object-cover"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#2563EB] text-white shadow-md">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary text-white shadow-md">
                             <Building2 className="h-6 w-6" aria-hidden="true" />
                           </div>
                         )}
@@ -211,7 +211,7 @@ export default function ClinicHub({
                           variant="outline"
                           className={
                             unit.specialties.length
-                              ? "border-[#EFF6FF] bg-[#EFF6FF] text-[#1D4ED8]"
+                              ? "border-secondary bg-secondary text-primary-strong"
                               : "border-slate-200 bg-slate-50 text-slate-600"
                           }
                         >
@@ -253,7 +253,7 @@ export default function ClinicHub({
                       </div>
                       <Button
                         onClick={() => onSelect(unit)}
-                        className="mt-auto h-11 w-full bg-[#2563EB] px-4 text-white transition-transform hover:scale-[1.03] hover:bg-[#1D4ED8]"
+                        className="mt-auto h-11 w-full bg-primary px-4 text-white transition-transform hover:scale-[1.03] hover:bg-primary-strong"
                       >
                         Acessar unidade
                       </Button>

@@ -55,10 +55,10 @@ export function BrandLogo({
       </svg>
       {!compact && (
         <div className="leading-none">
-          <div className="text-[1.45rem] font-extrabold tracking-[-0.06em] text-[#2563EB]">
+          <div className="text-[1.45rem] font-extrabold tracking-[-0.06em] text-primary">
             GGL
           </div>
-          <div className="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-[#1D4ED8]">
+          <div className="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-primary-strong">
             saude
           </div>
         </div>

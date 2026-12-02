@@ -249,7 +249,7 @@ export function StaffBooking({
             </Button>
             <Button
               type="button"
-              className="flex-1 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+              className="flex-1 bg-primary text-white hover:bg-primary-strong"
               onClick={onViewAgenda}
             >
               Ver agenda
@@ -296,7 +296,7 @@ export function StaffBooking({
           </form>
           <p className="text-xs text-slate-500">
             Cada busca fica registrada para auditoria. O paciente precisa ter
-            conta no GL Saúde (titular ou dependente cadastrado).
+            conta no GGL saude (titular ou dependente cadastrado).
           </p>
           {findPatients.data?.map(match => (
             <button
@@ -307,7 +307,7 @@ export function StaffBooking({
               onClick={() => setPatient(match)}
               className={`flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-60 ${
                 patient?.patient_profile_id === match.patient_profile_id
-                  ? "border-[#2563EB] bg-[#2563EB]/5"
+                  ? "border-primary bg-primary/5"
                   : "border-slate-200"
               }`}
             >
@@ -403,7 +403,7 @@ export function StaffBooking({
                       variant={date === selectedDate ? "default" : "outline"}
                       className={
                         date === selectedDate
-                          ? "shrink-0 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                          ? "shrink-0 bg-primary text-white hover:bg-primary-strong"
                           : "shrink-0"
                       }
                       onClick={() => {
@@ -424,7 +424,7 @@ export function StaffBooking({
                       variant={slot.starts_at === selectedStart ? "default" : "outline"}
                       className={
                         slot.starts_at === selectedStart
-                          ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                          ? "bg-primary text-white hover:bg-primary-strong"
                           : ""
                       }
                       aria-pressed={slot.starts_at === selectedStart}
@@ -456,7 +456,7 @@ export function StaffBooking({
                 }}
                 className={`rounded-xl border p-4 text-left ${
                   coverageType === "private"
-                    ? "border-[#2563EB] bg-[#2563EB]/5"
+                    ? "border-primary bg-primary/5"
                     : "border-slate-200"
                 }`}
               >
@@ -473,7 +473,7 @@ export function StaffBooking({
                 onClick={() => setCoverageType("insurance")}
                 className={`rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
                   coverageType === "insurance"
-                    ? "border-[#2563EB] bg-[#2563EB]/5"
+                    ? "border-primary bg-primary/5"
                     : "border-slate-200"
                 }`}
               >
@@ -530,7 +530,7 @@ export function StaffBooking({
             </div>
             <Button
               type="button"
-              className="w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+              className="w-full bg-primary text-white hover:bg-primary-strong"
               disabled={!canSubmit || createAppointment.isPending}
               onClick={submit}
             >

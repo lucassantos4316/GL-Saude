@@ -127,7 +127,7 @@ function downloadReservationCalendarFile(
   const content = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//GL Saude//Agendamento//PT-BR",
+    "PRODID:-//GGL saude//Agendamento//PT-BR",
     "BEGIN:VEVENT",
     `UID:${id}@glsaude`,
     `DTSTAMP:${toUtc(new Date().toISOString())}`,
@@ -144,7 +144,7 @@ function downloadReservationCalendarFile(
   );
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `gl-saude-reserva-${id}.ics`;
+  anchor.download = `ggl-saude-reserva-${id}.ics`;
   anchor.click();
   URL.revokeObjectURL(url);
 }
@@ -557,7 +557,7 @@ export default function AppointmentBooking({
                     )}
                     <Button
                       type="button"
-                      className="w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="w-full bg-primary text-white hover:bg-primary-strong"
                       disabled={submitReservation.isPending}
                       onClick={() =>
                         submitReservation.mutate({
@@ -580,7 +580,7 @@ export default function AppointmentBooking({
                       reservationId,
                       reservedSlot.starts_at,
                       reservedSlot.ends_at,
-                      `GL Saúde · ${selectedProfessional.display_name}`,
+                      `GGL saude · ${selectedProfessional.display_name}`,
                       `${submitted ? "Aguardando confirmação da clínica" : "Reserva temporária"}. ${selectedClinic?.name ?? ""}. Protocolo: ${reservationId}`
                     )
                   }
@@ -596,7 +596,7 @@ export default function AppointmentBooking({
               onClick={onViewAppointments}
               className={
                 submitted
-                  ? "w-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                  ? "w-full bg-primary text-white hover:bg-primary-strong"
                   : "w-full"
               }
             >
@@ -629,12 +629,12 @@ export default function AppointmentBooking({
       <div>
         <button
           type="button"
-          className="mb-4 text-sm font-semibold text-[#2563EB]"
+          className="mb-4 text-sm font-semibold text-primary"
           onClick={onDone}
         >
           ← Voltar ao painel
         </button>
-        <p className="text-sm font-semibold text-[#2563EB]">
+        <p className="text-sm font-semibold text-primary">
           Agendamento online
         </p>
         <h2 className="mt-1 text-3xl font-bold tracking-tight">
@@ -659,11 +659,11 @@ export default function AppointmentBooking({
           }}
           className={`flex items-center gap-3 rounded-xl border-2 p-4 text-left ${
             kind === "consultation"
-              ? "border-[#2563EB] bg-white"
+              ? "border-primary bg-white"
               : "border-transparent bg-white/70"
           }`}
         >
-          <Stethoscope className="h-5 w-5 text-[#2563EB]" />
+          <Stethoscope className="h-5 w-5 text-primary" />
           <span>
             <span className="block font-semibold">Consulta</span>
             <span className="text-xs text-slate-600">
@@ -680,11 +680,11 @@ export default function AppointmentBooking({
           }}
           className={`flex items-center gap-3 rounded-xl border-2 p-4 text-left ${
             kind === "exam"
-              ? "border-[#2563EB] bg-white"
+              ? "border-primary bg-white"
               : "border-transparent bg-white/70"
           }`}
         >
-          <FileText className="h-5 w-5 text-[#2563EB]" />
+          <FileText className="h-5 w-5 text-primary" />
           <span>
             <span className="block font-semibold">Exame</span>
             <span className="text-xs text-slate-600">Catálogo de exames</span>
@@ -731,7 +731,7 @@ export default function AppointmentBooking({
                       step > number
                         ? "bg-emerald-600 text-white"
                         : step === number
-                          ? "bg-[#2563EB] text-white"
+                          ? "bg-primary text-white"
                           : "bg-slate-200 text-slate-600"
                     }`}
                   >
@@ -740,7 +740,7 @@ export default function AppointmentBooking({
                   <span
                     className={
                       step === number
-                        ? "font-semibold text-[#2563EB]"
+                        ? "font-semibold text-primary"
                         : "text-slate-600"
                     }
                   >
@@ -811,8 +811,8 @@ export default function AppointmentBooking({
                             onClick={() => updateClinic(clinic.id)}
                             className={`rounded-xl border p-4 text-left ${
                               clinicId === clinic.id
-                                ? "border-[#2563EB] bg-[#2563EB]/5"
-                                : "border-slate-200 hover:border-[#2563EB]"
+                                ? "border-primary bg-primary/5"
+                                : "border-slate-200 hover:border-primary"
                             }`}
                           >
                             <span className="flex items-start gap-3">
@@ -823,7 +823,7 @@ export default function AppointmentBooking({
                                   className="h-12 w-12 rounded-lg object-cover"
                                 />
                               ) : (
-                                <Building2 className="h-8 w-8 text-[#2563EB]" />
+                                <Building2 className="h-8 w-8 text-primary" />
                               )}
                               <span className="min-w-0">
                                 <span className="block font-semibold">
@@ -869,7 +869,7 @@ export default function AppointmentBooking({
                     </h3>
                     <p className="mt-1 text-sm text-slate-600">
                       {selectedClinic?.name} · Especialidades disponíveis no
-                      catálogo do GL Saúde.
+                      catálogo do GGL saude.
                     </p>
                   </div>
                   {specialtyCatalog.isLoading ? (
@@ -905,8 +905,8 @@ export default function AppointmentBooking({
                           }}
                           className={`rounded-xl border p-4 text-left font-semibold ${
                             specialty === item
-                              ? "border-[#2563EB] bg-[#2563EB]/5 text-[#2563EB]"
-                              : "border-slate-200 hover:border-[#2563EB]"
+                              ? "border-primary bg-primary/5 text-primary"
+                              : "border-slate-200 hover:border-primary"
                           }`}
                         >
                           {item}
@@ -931,7 +931,7 @@ export default function AppointmentBooking({
                       type="button"
                       disabled={!specialty}
                       onClick={() => setStep(3)}
-                      className="flex-1 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="flex-1 bg-primary text-white hover:bg-primary-strong"
                     >
                       Ver profissionais{" "}
                       <ChevronRight className="ml-2 h-4 w-4" />
@@ -985,11 +985,11 @@ export default function AppointmentBooking({
                             onClick={() => selectProfessional(professional.id)}
                             className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left ${
                               professionalId === professional.id
-                                ? "border-[#2563EB] bg-[#2563EB]/5"
-                                : "border-slate-200 hover:border-[#2563EB]"
+                                ? "border-primary bg-primary/5"
+                                : "border-slate-200 hover:border-primary"
                             }`}
                           >
-                            <span className="rounded-full bg-[#2563EB]/10 p-3 text-[#2563EB]">
+                            <span className="rounded-full bg-primary/10 p-3 text-primary">
                               {professional.photo_url ? (
                                 <img
                                   src={professional.photo_url}
@@ -1024,7 +1024,7 @@ export default function AppointmentBooking({
                               </span>
                             </span>
                             {professionalId === professional.id && (
-                              <Check className="h-5 w-5 text-[#2563EB]" />
+                              <Check className="h-5 w-5 text-primary" />
                             )}
                           </button>
                         )
@@ -1082,7 +1082,7 @@ export default function AppointmentBooking({
                       type="button"
                       disabled={!selectedProfessional}
                       onClick={() => setStep(4)}
-                      className="flex-1 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="flex-1 bg-primary text-white hover:bg-primary-strong"
                     >
                       Continuar <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -1171,7 +1171,7 @@ export default function AppointmentBooking({
                         }}
                         className={`rounded-xl border p-4 text-left ${
                           coverageType === "private"
-                            ? "border-[#2563EB] bg-[#2563EB]/5"
+                            ? "border-primary bg-primary/5"
                             : "border-slate-200"
                         }`}
                       >
@@ -1190,7 +1190,7 @@ export default function AppointmentBooking({
                         onClick={() => setCoverageType("insurance")}
                         className={`rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
                           coverageType === "insurance"
-                            ? "border-[#2563EB] bg-[#2563EB]/5"
+                            ? "border-primary bg-primary/5"
                             : "border-slate-200"
                         }`}
                       >
@@ -1278,7 +1278,7 @@ export default function AppointmentBooking({
                               !insuranceMemberNumber.trim())))
                       }
                       onClick={() => setStep(5)}
-                      className="flex-1 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="flex-1 bg-primary text-white hover:bg-primary-strong"
                     >
                       Ver horários <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -1344,9 +1344,9 @@ export default function AppointmentBooking({
                                 }}
                                 className={`rounded-lg border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 ${
                                   selectedDate === date
-                                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                                    ? "border-primary bg-primary text-white"
                                     : isAvailable
-                                      ? "border-slate-200 bg-white hover:border-[#2563EB]"
+                                      ? "border-slate-200 bg-white hover:border-primary"
                                       : "border-slate-200 bg-slate-50 text-slate-600"
                                 }`}
                               >
@@ -1363,7 +1363,7 @@ export default function AppointmentBooking({
                       </div>
                       <div>
                         <p className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                          <Clock3 className="h-4 w-4 text-[#2563EB]" /> Horários
+                          <Clock3 className="h-4 w-4 text-primary" /> Horários
                           livres
                         </p>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1377,8 +1377,8 @@ export default function AppointmentBooking({
                                 onClick={() => setSelectedStart(slot.starts_at)}
                                 className={`rounded-lg border px-3 py-2 text-sm font-semibold ${
                                   selectedStart === slot.starts_at
-                                    ? "border-[#2563EB] bg-[#2563EB] text-white"
-                                    : "border-slate-200 hover:border-[#2563EB]"
+                                    ? "border-primary bg-primary text-white"
+                                    : "border-slate-200 hover:border-primary"
                                 }`}
                               >
                                 {formatLocalDate(
@@ -1411,7 +1411,7 @@ export default function AppointmentBooking({
                       type="button"
                       disabled={!selectedSlot}
                       onClick={() => setStep(6)}
-                      className="flex-1 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="flex-1 bg-primary text-white hover:bg-primary-strong"
                     >
                       Identificar paciente{" "}
                       <ChevronRight className="ml-2 h-4 w-4" />
@@ -1505,7 +1505,7 @@ export default function AppointmentBooking({
                       type="button"
                       disabled={!selectedPatient}
                       onClick={() => setStep(7)}
-                      className="flex-1 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="flex-1 bg-primary text-white hover:bg-primary-strong"
                     >
                       Revisar <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -1605,7 +1605,7 @@ export default function AppointmentBooking({
                         !selectedSlot ||
                         createAppointment.isPending
                       }
-                      className="flex-1 bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="flex-1 bg-primary text-white hover:bg-primary-strong"
                     >
                       {createAppointment.isPending ? (
                         <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />

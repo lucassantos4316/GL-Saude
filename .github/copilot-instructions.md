@@ -1,4 +1,4 @@
-# GL Saúde Repository Instructions
+# GGL saude Repository Instructions
 
 ## Build, test, and lint
 

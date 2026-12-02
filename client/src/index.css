@@ -12,6 +12,7 @@
   --popover: #ffffff;
   --popover-foreground: #0f172a;
   --primary: #2563eb;
+  --primary-strong: #1d4ed8;
   --primary-foreground: #ffffff;
   --secondary: #eff6ff;
   --secondary-foreground: #1d4ed8;
@@ -24,6 +25,35 @@
   --input: #e2e8f0;
   --ring: #2563eb;
   --radius: 0.85rem;
+}
+
+/* Liga as variáveis acima às classes do Tailwind (bg-primary, text-muted-foreground,
+   border-input…). Sem este bloco essas classes, usadas pelos componentes de
+   client/src/components/ui, não geravam CSS nenhum. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 * {
@@ -72,12 +102,12 @@ button {
     border-color 160ms ease,
     box-shadow 160ms ease;
 }
-/* ~= casa só a classe sólida; *= também pegava fundos claros como bg-[#2563EB]/5
+/* ~= casa só a classe sólida; *= também pegava fundos claros como bg-primary/5
    e deixava o texto branco sobre fundo quase branco. */
-button[class~="bg-[#2563EB]"] {
-  color: #ffffff;
+button[class~="bg-primary"] {
+  color: var(--primary-foreground);
 }
-button[class~="bg-[#2563EB]"]:hover:not(:disabled) {
+button[class~="bg-primary"]:hover:not(:disabled) {
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.16);
 }
 button:active:not(:disabled) {

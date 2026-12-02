@@ -158,29 +158,29 @@ export default function PublicLanding({
   }, [clinics, normalizedSearch]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-background text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <a href="/" aria-label="GGL Saúde — início">
+          <a href="/" aria-label="GGL saude — início">
             <BrandLogo />
           </a>
           <nav
             aria-label="Navegação principal"
             className="hidden items-center gap-5 text-sm font-medium text-slate-600 xl:flex"
           >
-            <a href="#inicio" className="hover:text-[#2563EB]">
+            <a href="#inicio" className="hover:text-primary">
               Início
             </a>
-            <a href="#especialidades" className="hover:text-[#2563EB]">
+            <a href="#especialidades" className="hover:text-primary">
               Consultas
             </a>
-            <a href="#exames" className="hover:text-[#2563EB]">
+            <a href="#exames" className="hover:text-primary">
               Exames
             </a>
-            <a href="#busca" className="hover:text-[#2563EB]">
+            <a href="#busca" className="hover:text-primary">
               Profissionais
             </a>
-            <a href="#unidades" className="hover:text-[#2563EB]">
+            <a href="#unidades" className="hover:text-primary">
               Unidades
             </a>
           </nav>
@@ -199,7 +199,7 @@ export default function PublicLanding({
             <Button
               type="button"
               onClick={onRegister}
-              className="hidden bg-[#2563EB] text-white hover:bg-[#1D4ED8] md:inline-flex"
+              className="hidden bg-primary text-white hover:bg-primary-strong md:inline-flex"
             >
               Criar conta
             </Button>
@@ -240,7 +240,7 @@ export default function PublicLanding({
                   key={href}
                   href={href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-3 text-sm font-medium text-slate-600 hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                  className="rounded-xl px-3 py-3 text-sm font-medium text-slate-600 hover:bg-secondary hover:text-primary"
                 >
                   {label}
                   {href === "#exames" && (
@@ -256,7 +256,7 @@ export default function PublicLanding({
                   setMobileMenuOpen(false);
                   onRegister();
                 }}
-                className="rounded-xl px-3 py-3 text-left text-sm font-semibold text-[#2563EB] hover:bg-[#EFF6FF]"
+                className="rounded-xl px-3 py-3 text-left text-sm font-semibold text-primary hover:bg-secondary"
               >
                 Criar conta
               </button>
@@ -268,7 +268,7 @@ export default function PublicLanding({
       <main>
         <section
           id="inicio"
-          className="relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#2563EB] to-[#2563EB] text-white"
+          className="relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-foreground via-primary to-primary text-white"
         >
           <div
             aria-hidden="true"
@@ -276,7 +276,7 @@ export default function PublicLanding({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-[#1D4ED8]/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-primary-strong/15 blur-3xl"
           />
           <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div className="relative z-10">
@@ -294,7 +294,7 @@ export default function PublicLanding({
                 <Button
                   type="button"
                   onClick={() => onBook("consultation")}
-                  className="h-12 bg-white px-5 font-semibold text-[#2563EB] hover:bg-slate-100"
+                  className="h-12 bg-white px-5 font-semibold text-primary hover:bg-slate-100"
                 >
                   <Stethoscope className="mr-2 h-4 w-4" />
                   Agendar consulta
@@ -323,7 +323,7 @@ export default function PublicLanding({
             <Card className="relative border-0 bg-white text-slate-900 shadow-2xl">
               <CardContent className="space-y-5 p-6 sm:p-8">
                 <div>
-                  <p className="text-sm font-semibold text-[#2563EB]">
+                  <p className="text-sm font-semibold text-primary">
                     Encontre atendimento
                   </p>
                   <h2 className="mt-1 text-2xl font-bold tracking-tight">
@@ -350,9 +350,9 @@ export default function PublicLanding({
                   <button
                     type="button"
                     onClick={() => onBook("consultation")}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-[#2563EB] hover:bg-[#2563EB]/5"
+                    className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-primary hover:bg-primary/5"
                   >
-                    <span className="rounded-lg bg-[#2563EB]/10 p-2 text-[#2563EB]">
+                    <span className="rounded-lg bg-primary/10 p-2 text-primary">
                       <Stethoscope className="h-5 w-5" />
                     </span>
                     <span>
@@ -369,7 +369,7 @@ export default function PublicLanding({
                     title="O agendamento de exames ainda não está disponível"
                     className="flex cursor-not-allowed items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left opacity-70"
                   >
-                    <span className="rounded-lg bg-[#2563EB]/10 p-2 text-[#2563EB]">
+                    <span className="rounded-lg bg-primary/10 p-2 text-primary">
                       <FileText className="h-5 w-5" />
                     </span>
                     <span>
@@ -398,7 +398,7 @@ export default function PublicLanding({
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-sm font-semibold text-[#2563EB]">
+              <p className="text-sm font-semibold text-primary">
                 Explore cuidados
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">
@@ -444,7 +444,7 @@ export default function PublicLanding({
                       .getElementById("busca")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:border-[#2563EB] hover:text-[#2563EB]"
+                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:border-primary hover:text-primary"
                 >
                   {specialty}
                 </button>
@@ -470,7 +470,7 @@ export default function PublicLanding({
                   : "Equipe médica"}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                Profissionais vinculados às unidades cadastradas no GL Saúde.
+                Profissionais vinculados às unidades cadastradas no GGL saude.
               </p>
               {!normalizedSearch &&
                 matchingProfessionals.some(
@@ -530,7 +530,7 @@ export default function PublicLanding({
                       </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-3 text-sm text-slate-600">
-                      <p className="font-semibold text-[#2563EB]">
+                      <p className="font-semibold text-primary">
                         {profileProfessional.specialty} ·{" "}
                         {profileProfessional.crm}
                       </p>
@@ -559,7 +559,7 @@ export default function PublicLanding({
                           profileProfessional.clinic_id
                         )
                       }
-                      className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                      className="bg-primary text-white hover:bg-primary-strong"
                     >
                       Agendar consulta
                       <ArrowRight className="ml-2 h-4 w-4" />
@@ -580,7 +580,7 @@ export default function PublicLanding({
         <section id="unidades" className="scroll-mt-24 bg-white py-16">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-[#2563EB]">
+              <p className="text-sm font-semibold text-primary">
                 Rede de atendimento
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">
@@ -621,7 +621,7 @@ export default function PublicLanding({
                           className="h-12 w-12 rounded-2xl object-cover"
                         />
                       ) : (
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#2563EB] text-white">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary text-white">
                           <Building2 className="h-6 w-6" />
                         </div>
                       )}
@@ -643,7 +643,7 @@ export default function PublicLanding({
                         onClick={() =>
                           onBook("consultation", undefined, clinic.id)
                         }
-                        className="mt-3 h-auto p-0 text-[#2563EB]"
+                        className="mt-3 h-auto p-0 text-primary"
                       >
                         Explorar profissionais{" "}
                         <ArrowRight className="ml-1 h-4 w-4" />
@@ -653,10 +653,10 @@ export default function PublicLanding({
                 ))}
               </div>
             ) : (
-              <p className="mt-6 rounded-xl bg-[#F8FAFC] p-5 text-sm text-slate-600">
+              <p className="mt-6 rounded-xl bg-background p-5 text-sm text-slate-600">
                 {normalizedSearch
                   ? "Nenhuma clínica corresponde à busca informada."
-                  : "As clínicas serão exibidas aqui assim que forem cadastradas no GL Saúde."}
+                  : "As clínicas serão exibidas aqui assim que forem cadastradas no GGL saude."}
               </p>
             )}
           </div>
@@ -666,15 +666,15 @@ export default function PublicLanding({
           id="exames"
           className="scroll-mt-24 mx-auto max-w-7xl px-5 py-12 sm:px-8"
         >
-          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-[#E2E8F0] bg-gradient-to-br from-white to-[#EFF6FF] p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-border bg-gradient-to-br from-white to-secondary p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="flex items-start gap-4">
-              <div className="rounded-2xl bg-[#2563EB]/10 p-3 text-[#2563EB]">
+              <div className="rounded-2xl bg-primary/10 p-3 text-primary">
                 <FileText className="h-6 w-6" />
               </div>
               <div>
                 <Badge
                   variant="outline"
-                  className="mb-2 border-[#E2E8F0] bg-white text-[#2563EB]"
+                  className="mb-2 border-border bg-white text-primary"
                 >
                   Em breve
                 </Badge>
@@ -702,7 +702,7 @@ export default function PublicLanding({
           className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8"
         >
           <div className="text-center">
-            <p className="text-sm font-semibold text-[#2563EB]">
+            <p className="text-sm font-semibold text-primary">
               Simples do começo ao fim
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight">
@@ -733,10 +733,10 @@ export default function PublicLanding({
               <Card key={item.number} className="border-0 shadow-sm">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#2563EB]">
+                    <span className="text-sm font-bold text-primary">
                       {item.number}
                     </span>
-                    <item.icon className="h-5 w-5 text-[#2563EB]" />
+                    <item.icon className="h-5 w-5 text-primary" />
                   </div>
                   <h3 className="mt-5 text-lg font-bold">{item.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -748,10 +748,10 @@ export default function PublicLanding({
           </div>
         </section>
 
-        <section id="funcionalidades" className="bg-[#EFF6FF] py-14">
+        <section id="funcionalidades" className="bg-secondary py-14">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="mb-8 max-w-2xl">
-              <p className="text-sm font-semibold text-[#2563EB]">
+              <p className="text-sm font-semibold text-primary">
                 Ferramentas para sua jornada
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">
@@ -807,7 +807,7 @@ export default function PublicLanding({
                 >
                   <CardContent className="h-full p-5">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="rounded-xl bg-[#2563EB]/10 p-3 text-[#2563EB]">
+                      <div className="rounded-xl bg-primary/10 p-3 text-primary">
                         <item.icon className="h-5 w-5" />
                       </div>
                       <Badge
@@ -839,7 +839,7 @@ export default function PublicLanding({
           className="mx-auto max-w-4xl scroll-mt-24 px-5 py-16 sm:px-8"
         >
           <div className="text-center">
-            <p className="text-sm font-semibold text-[#2563EB]">
+            <p className="text-sm font-semibold text-primary">
               Estamos aqui para ajudar
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight">
@@ -861,7 +861,7 @@ export default function PublicLanding({
         </section>
       </main>
 
-      <footer id="contato" className="bg-[#0F172A] text-white">
+      <footer id="contato" className="bg-foreground text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-3">
           <div>
             <BrandLogo className="[&_div]:text-white" />
@@ -933,7 +933,7 @@ export default function PublicLanding({
           </div>
         </div>
         <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/50">
-          © {new Date().getFullYear()} GGL Saúde. Cuidado conectado.
+          © {new Date().getFullYear()} GGL saude. Cuidado conectado.
         </div>
       </footer>
     </div>

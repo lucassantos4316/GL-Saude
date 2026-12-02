@@ -48,7 +48,7 @@ export function ClinicBentoGallery() {
       className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20"
     >
       <div className="mb-8 max-w-2xl">
-        <p className="text-sm font-semibold text-[#2563EB]">
+        <p className="text-sm font-semibold text-primary">
           Um cuidado mais próximo
         </p>
         <h2
@@ -70,7 +70,7 @@ export function ClinicBentoGallery() {
             whileHover={{ y: -4 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
             className={cn(
-              "group relative isolate overflow-hidden rounded-3xl bg-slate-200 shadow-sm ring-1 ring-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2563EB]/40",
+              "group relative isolate overflow-hidden rounded-3xl bg-slate-200 shadow-sm ring-1 ring-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40",
               item.layout
             )}
           >

@@ -203,7 +203,7 @@ export function AppointmentReports({
                           aria-hidden="true"
                         >
                           <span
-                            className="block h-3 rounded-full bg-[#2563EB]"
+                            className="block h-3 rounded-full bg-primary"
                             style={{
                               width: `${(day.total / maxDaily) * 100}%`,
                             }}

@@ -76,7 +76,7 @@ function context(role: Role): TrpcContext {
   };
 }
 
-describe("GL Saúde role authorization", () => {
+describe("GGL saude role authorization", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

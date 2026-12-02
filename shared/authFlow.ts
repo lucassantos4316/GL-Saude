@@ -1,10 +1,6 @@
-export type AppRole =
-  | "patient"
-  | "doctor"
-  | "health_professional"
-  | "receptionist"
-  | "clinic_admin"
-  | "global_admin";
+import type { AppRole } from "./types";
+
+export type { AppRole };
 
 export const APP_ROLES: readonly AppRole[] = [
   "patient",

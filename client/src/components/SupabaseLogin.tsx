@@ -451,11 +451,11 @@ export default function SupabaseLogin({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-background text-slate-900">
       <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#2563EB] to-[#2563EB] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#2563EB]/40 blur-3xl" />
-          <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-[#1D4ED8]/30 blur-3xl" />
+        <section className="relative hidden overflow-hidden bg-gradient-to-br from-foreground via-primary to-primary p-12 text-white lg:flex lg:flex-col lg:justify-between">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/40 blur-3xl" />
+          <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-primary-strong/30 blur-3xl" />
           <BrandLogo className="relative brightness-0 invert" />
           <div className="relative max-w-xl pb-16">
             <Badge className="mb-7 border-white/20 bg-white/10 text-white hover:bg-white/10">
@@ -491,13 +491,13 @@ export default function SupabaseLogin({
               <button
                 type="button"
                 onClick={onBackToHome}
-                className="mb-5 text-sm font-semibold text-[#2563EB] hover:underline"
+                className="mb-5 text-sm font-semibold text-primary hover:underline"
               >
                 ← Voltar ao início
               </button>
             )}
             <div className="mb-6">
-              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
                 Bem-vindo à GGL saude
               </p>
               <h2 className="text-3xl font-bold tracking-tight">
@@ -535,7 +535,7 @@ export default function SupabaseLogin({
                         <div
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                             step >= item
-                              ? "bg-[#2563EB] text-white"
+                              ? "bg-primary text-white"
                               : "bg-slate-100 text-slate-600"
                           }`}
                         >
@@ -544,7 +544,7 @@ export default function SupabaseLogin({
                         <span
                           className={
                             step === item
-                              ? "text-sm font-semibold text-[#2563EB]"
+                              ? "text-sm font-semibold text-primary"
                               : "text-sm text-slate-600"
                           }
                         >
@@ -666,7 +666,7 @@ export default function SupabaseLogin({
                         ).map(([value, label]) => (
                           <label
                             key={value}
-                            className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm hover:border-[#2563EB]"
+                            className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm hover:border-primary"
                           >
                             <input
                               type="radio"
@@ -674,7 +674,7 @@ export default function SupabaseLogin({
                               value={value}
                               checked={purpose === value}
                               onChange={() => setPurposeAndReset(value)}
-                              className="mt-0.5 accent-[#2563EB]"
+                              className="mt-0.5 accent-primary"
                             />
                             <span>{label}</span>
                           </label>
@@ -778,7 +778,7 @@ export default function SupabaseLogin({
                                     event.target.checked
                                   )
                                 }
-                                className="mt-1 accent-[#2563EB]"
+                                className="mt-1 accent-primary"
                               />
                               Confirmo que sou responsável legal por este menor
                               e estou autorizado(a) a gerenciar seu cadastro e
@@ -914,7 +914,7 @@ export default function SupabaseLogin({
                                 {[1, 2, 3, 4].map(level => (
                                   <span
                                     key={level}
-                                    className={`h-1.5 flex-1 rounded-full ${strength >= level ? "bg-[#2563EB]" : "bg-slate-200"}`}
+                                    className={`h-1.5 flex-1 rounded-full ${strength >= level ? "bg-primary" : "bg-slate-200"}`}
                                   />
                                 ))}
                               </div>
@@ -947,7 +947,7 @@ export default function SupabaseLogin({
                             onChange={event =>
                               setTermsAccepted(event.target.checked)
                             }
-                            className="mt-1 accent-[#2563EB]"
+                            className="mt-1 accent-primary"
                           />
                           <span>
                             Li e aceito{" "}
@@ -956,12 +956,12 @@ export default function SupabaseLogin({
                                 href={termsUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="font-semibold text-[#2563EB] underline"
+                                className="font-semibold text-primary underline"
                               >
-                                os Termos de Uso da GGL Saúde
+                                os Termos de Uso da GGL saude
                               </a>
                             ) : (
-                              <strong>os Termos de Uso da GGL Saúde</strong>
+                              <strong>os Termos de Uso da GGL saude</strong>
                             )}
                             .
                           </span>
@@ -973,7 +973,7 @@ export default function SupabaseLogin({
                             onChange={event =>
                               setPrivacyAccepted(event.target.checked)
                             }
-                            className="mt-1 accent-[#2563EB]"
+                            className="mt-1 accent-primary"
                           />
                           <span>
                             Li e aceito{" "}
@@ -982,7 +982,7 @@ export default function SupabaseLogin({
                                 href={privacyUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="font-semibold text-[#2563EB] underline"
+                                className="font-semibold text-primary underline"
                               >
                                 a Política de Privacidade
                               </a>
@@ -1025,7 +1025,7 @@ export default function SupabaseLogin({
                               type="button"
                               disabled={submitting || previewOnly}
                               onClick={() => void sendPasswordReset()}
-                              className="text-xs font-semibold text-[#2563EB] hover:underline"
+                              className="text-xs font-semibold text-primary hover:underline"
                             >
                               Esqueci minha senha
                             </button>
@@ -1077,7 +1077,7 @@ export default function SupabaseLogin({
                         setErrorMessage(message);
                         if (!message) setStep(2);
                       }}
-                      className="h-12 w-full bg-[#2563EB] text-base hover:bg-[#1D4ED8]"
+                      className="h-12 w-full bg-primary text-base hover:bg-primary-strong"
                     >
                       Continuar <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -1098,7 +1098,7 @@ export default function SupabaseLogin({
                       )}
                       <Button
                         type="submit"
-                        className="h-12 w-full bg-[#2563EB] text-base hover:bg-[#1D4ED8]"
+                        className="h-12 w-full bg-primary text-base hover:bg-primary-strong"
                         disabled={submitting || lookingUpCep || previewOnly}
                       >
                         {(submitting || lookingUpCep) && (
@@ -1153,7 +1153,7 @@ export default function SupabaseLogin({
                       setStep(1);
                       setMode(mode === "sign_in" ? "sign_up" : "sign_in");
                     }}
-                    className="font-semibold text-[#2563EB]"
+                    className="font-semibold text-primary"
                   >
                     {mode === "sign_in" ? "Cadastre-se" : "Entrar"}
                   </button>

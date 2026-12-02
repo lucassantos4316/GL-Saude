@@ -319,7 +319,7 @@ export default function PatientProfilesManager() {
               </div>
               {updateSelf.error && <p className="text-sm text-red-700" role="alert">{updateSelf.error.message}</p>}
               <div className="flex gap-3">
-                <Button type="submit" disabled={updateSelf.isPending} className="bg-[#2563EB] hover:bg-[#1D4ED8]">
+                <Button type="submit" disabled={updateSelf.isPending} className="bg-primary hover:bg-primary-strong">
                   {updateSelf.isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
                   Salvar dados
                 </Button>
@@ -377,7 +377,7 @@ export default function PatientProfilesManager() {
 
             {isMinor && (
               <label className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
-                <input type="checkbox" checked={form.legalGuardianConfirmed} onChange={(event) => setField("legalGuardianConfirmed", event.target.checked)} className="mt-1 accent-[#2563EB]" />
+                <input type="checkbox" checked={form.legalGuardianConfirmed} onChange={(event) => setField("legalGuardianConfirmed", event.target.checked)} className="mt-1 accent-primary" />
                 Confirmo que sou responsável legal por este menor e estou autorizado(a) a gerenciar seu cadastro e agendamentos.
               </label>
             )}
@@ -387,7 +387,7 @@ export default function PatientProfilesManager() {
             )}
 
             <div className="flex flex-wrap gap-3">
-              <Button type="submit" disabled={submitting} className="bg-[#2563EB] hover:bg-[#1D4ED8]">
+              <Button type="submit" disabled={submitting} className="bg-primary hover:bg-primary-strong">
                 {submitting ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 {editingId ? "Salvar alterações" : "Adicionar dependente"}
               </Button>
@@ -414,7 +414,7 @@ export default function PatientProfilesManager() {
           )}
           {!profiles.isLoading && !profiles.isError && dependentRows.map((profile) => (
             <article key={profile.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/10 text-[#2563EB]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <UserRound className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
@@ -426,7 +426,7 @@ export default function PatientProfilesManager() {
                 <Badge variant="outline" className={`mt-2 ${
                   profile.authorization_status === "pending"
                     ? "border-amber-200 bg-amber-50 text-amber-800"
-                    : "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
+                    : "border-primary/30 bg-primary/10 text-primary"
                 }`}>
                   {authorizationLabels[profile.authorization_status] ?? profile.authorization_status}
                 </Badge>

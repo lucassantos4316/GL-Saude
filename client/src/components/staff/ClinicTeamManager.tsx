@@ -144,7 +144,7 @@ function ProfessionalForm({
       <div className="sm:col-span-2">
         <Button
           type="submit"
-          className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+          className="bg-primary text-white hover:bg-primary-strong"
           disabled={upsert.isPending}
         >
           {upsert.isPending ? "Salvando…" : "Salvar cadastro profissional"}
@@ -323,7 +323,7 @@ export function ClinicTeamManager({
             </div>
             <Button
               type="submit"
-              className="bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+              className="bg-primary text-white hover:bg-primary-strong"
               disabled={assign.isPending}
             >
               <UserPlus className="mr-2 h-4 w-4" />

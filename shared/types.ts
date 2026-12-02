@@ -1,4 +1,12 @@
-export type AppRole = "patient" | "doctor" | "operator" | "admin";
+export type AppRole =
+  | "patient"
+  | "doctor"
+  | "health_professional"
+  | "receptionist"
+  | "clinic_admin"
+  | "global_admin";
+
+export type PatientSex = "female" | "male" | "intersex" | "unspecified";
 
 export type User = {
   id: string;

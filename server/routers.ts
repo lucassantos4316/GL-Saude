@@ -1,5 +1,7 @@
 import { systemRouter } from "./_core/systemRouter";
+import { staffRouter } from "./staffRouter";
 import {
+  assertProfileExists,
   protectedProcedure,
   publicProcedure,
   roleProcedure,
@@ -9,9 +11,13 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   archivePatientProfile,
+  cancelAppointmentByStaff,
+  completeAppointment,
+  confirmAppointment,
+  expireStaleHolds,
+  submitHeldAppointment,
   createHeldAppointment,
   createPatientProfile,
-  deleteHeldAppointment,
   hasCurrentAccountConsent,
   listAllAppointments,
   listClinicalDocumentsForAppointment,
@@ -23,6 +29,7 @@ import {
   listPendingAppointmentChangeRequests,
   listPendingAdultDependents,
   listProfessionals,
+  listSpecialties,
   recordCurrentAccountConsent,
   requestAppointmentChange,
   resolveAppointmentChangeRequest,
@@ -32,10 +39,76 @@ import {
   updateUserProfile,
   verifyAdultDependent,
 } from "./db";
-import { isAdult, isValidCpf, onlyDigits } from "../shared/registration";
+import {
+  isAdult,
+  isFullName,
+  isValidBrazilianPhone,
+  isValidCpf,
+  onlyDigits,
+} from "../shared/registration";
+import type { AppRole } from "../shared/types";
+
+const roleCapabilities: Record<
+  AppRole,
+  { label: string; permissions: string[] }
+> = {
+  patient: {
+    label: "Paciente",
+    permissions: [
+      "search_professionals",
+      "book_appointments",
+      "pay_appointments",
+      "view_own_history",
+      "cancel_own_appointments",
+      "manage_own_patient_profiles",
+    ],
+  },
+  doctor: {
+    label: "Médico",
+    permissions: [
+      "view_own_schedule",
+      "view_assigned_patient_records",
+      "view_reports",
+    ],
+  },
+  health_professional: {
+    label: "Profissional de saúde",
+    permissions: ["view_own_schedule", "view_assigned_patient_records"],
+  },
+  receptionist: {
+    label: "Recepcionista",
+    permissions: [
+      "manage_clinic_schedule",
+      "book_for_patient",
+      "reschedule_appointments",
+      "cancel_appointments",
+    ],
+  },
+  clinic_admin: {
+    label: "Administrador da clínica",
+    permissions: [
+      "manage_clinic_staff",
+      "manage_clinic_schedule",
+      "manage_clinic_operations",
+    ],
+  },
+  global_admin: {
+    label: "Administrador geral",
+    permissions: [
+      "manage_all_clinics",
+      "manage_accounts",
+      "review_dependent_authorizations",
+    ],
+  },
+};
 
 const patientProfileFields = z.object({
-  fullName: z.string().trim().min(3).max(255),
+  fullName: z
+    .string()
+    .trim()
+    .min(3)
+    .max(255)
+    .refine(isFullName, "Informe o nome completo."),
   cpf: z
     .string()
     .trim()
@@ -108,7 +181,12 @@ const patientProfileUpdateInput = patientProfileFields
   .superRefine(validatePatientProfile);
 const selfPatientProfileInput = z
   .object({
-    fullName: z.string().trim().min(3).max(255),
+    fullName: z
+      .string()
+      .trim()
+      .min(3)
+      .max(255)
+      .refine(isFullName, "Informe o nome completo."),
     cpf: z
       .string()
       .trim()
@@ -117,17 +195,30 @@ const selfPatientProfileInput = z
     birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     phone: z
       .string()
-      .trim()
-      .optional()
-      .nullable()
-      .transform(value => {
-        const digits = onlyDigits(value ?? "");
-        return digits || null;
-      })
+      .transform(onlyDigits)
       .refine(
-        value => value === null || value.length >= 10,
-        "Informe um telefone com DDD."
+        isValidBrazilianPhone,
+        "Informe um telefone celular válido com DDD."
       ),
+    sex: z.enum(["female", "male", "intersex", "unspecified"]).nullable(),
+    postalCode: z
+      .string()
+      .transform(onlyDigits)
+      .refine(value => value.length === 8, "Informe um CEP válido."),
+    street: z.string().trim().min(1).max(255),
+    streetNumber: z.string().trim().min(1).max(40),
+    complement: z
+      .string()
+      .trim()
+      .max(120)
+      .transform(value => value || null),
+    district: z.string().trim().min(1).max(120),
+    city: z.string().trim().min(1).max(120),
+    state: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}$/),
   })
   .superRefine((input, context) => {
     const birthDate = new Date(`${input.birthDate}T00:00:00`);
@@ -163,8 +254,14 @@ function assertAdultConsentEmail(
 
 export const appRouter = router({
   system: systemRouter,
+  staff: staffRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(({ ctx }) => {
+      // Faz o cliente exibir a tela "Não foi possível carregar seu perfil"
+      // em vez de tratar a sessão como anônima.
+      assertProfileExists(ctx);
+      return ctx.user;
+    }),
   }),
   accountConsent: router({
     current: protectedProcedure.query(({ ctx }) =>
@@ -275,13 +372,13 @@ export const appRouter = router({
         }
         return { success: true };
       }),
-    verifyAdult: roleProcedure("admin")
+    verifyAdult: roleProcedure("global_admin")
       .input(z.object({ profileId: z.string().uuid() }))
       .mutation(async ({ ctx, input }) => {
         await verifyAdultDependent(ctx.supabase, input.profileId);
         return { success: true };
       }),
-    pendingAdultAuthorization: roleProcedure("admin").query(({ ctx }) =>
+    pendingAdultAuthorization: roleProcedure("global_admin").query(({ ctx }) =>
       listPendingAdultDependents(ctx.supabase)
     ),
   }),
@@ -289,49 +386,41 @@ export const appRouter = router({
   roles: router({
     current: protectedProcedure.query(({ ctx }) => ({
       role: ctx.user.role,
-      label:
-        ctx.user.role === "admin"
-          ? "Administrador"
-          : ctx.user.role === "doctor"
-            ? "Médico"
-            : ctx.user.role === "operator"
-              ? "Operador"
-              : "Paciente",
-      permissions:
-        ctx.user.role === "admin"
-          ? ["manage_clinic_schedule", "review_dependent_authorizations"]
-          : ctx.user.role === "doctor"
-            ? ["view_own_schedule", "view_reports"]
-            : ctx.user.role === "operator"
-              ? [
-                  "manage_clinic_schedule",
-                  "book_for_patient",
-                  "reschedule_appointments",
-                  "cancel_appointments",
-                ]
-              : [
-                  "search_professionals",
-                  "book_appointments",
-                  "pay_appointments",
-                  "view_own_history",
-                  "cancel_own_appointments",
-                ],
+      ...roleCapabilities[ctx.user.role],
     })),
   }),
 
   doctor: router({
-    dashboard: roleProcedure("doctor").query(({ ctx }) => ({
-      role: ctx.user.role,
-      title: "Painel do Médico",
-      capabilities: ["agenda diária e semanal", "relatórios"],
-    })),
-    agenda: roleProcedure("doctor").query(({ ctx }) =>
-      listAppointmentsForProfessional(ctx.supabase, ctx.user.id)
+    dashboard: roleProcedure("doctor", "health_professional").query(
+      ({ ctx }) => ({
+        role: ctx.user.role,
+        title: "Painel do Médico",
+        capabilities: [
+          "agenda diária e semanal",
+          "dados dos pacientes atendidos",
+        ],
+      })
     ),
+    agenda: roleProcedure("doctor", "health_professional").query(
+      async ({ ctx }) => {
+        await expireStaleHolds(ctx.supabase);
+        return listAppointmentsForProfessional(ctx.supabase, ctx.user.id);
+      }
+    ),
+    completeAppointment: roleProcedure("doctor", "health_professional")
+      .input(z.object({ appointmentId: z.string().uuid() }))
+      .mutation(async ({ ctx, input }) => {
+        await completeAppointment(ctx.supabase, input.appointmentId, false);
+        return { success: true };
+      }),
   }),
 
   operator: router({
-    dashboard: roleProcedure("operator", "admin").query(({ ctx }) => ({
+    dashboard: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    ).query(({ ctx }) => ({
       role: ctx.user.role,
       title: "Painel do Operador",
       capabilities: [
@@ -341,15 +430,72 @@ export const appRouter = router({
         "visualizar agenda da clínica",
       ],
     })),
-    clinicAgenda: roleProcedure("operator", "admin")
+    clinicAgenda: roleProcedure("receptionist", "clinic_admin", "global_admin")
       .input(z.object({ clinicId: z.string().uuid().optional() }).optional())
-      .query(({ ctx, input }) =>
-        listAllAppointments(ctx.supabase, input?.clinicId ?? ctx.user.clinicId)
+      .query(async ({ ctx, input }) => {
+        await expireStaleHolds(ctx.supabase);
+        return listAllAppointments(
+          ctx.supabase,
+          ctx.user.role === "global_admin" ? input?.clinicId : ctx.user.clinicId
+        );
+      }),
+    confirmAppointment: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
+      .input(z.object({ appointmentId: z.string().uuid() }))
+      .mutation(async ({ ctx, input }) => {
+        await confirmAppointment(ctx.supabase, input.appointmentId);
+        return { success: true };
+      }),
+    cancelAppointment: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
+      .input(
+        z.object({
+          appointmentId: z.string().uuid(),
+          reason: z.string().trim().min(2).max(500),
+        })
+      )
+      .mutation(({ ctx, input }) =>
+        cancelAppointmentByStaff(
+          ctx.supabase,
+          input.appointmentId,
+          input.reason
+        )
       ),
-    pendingAppointmentChanges: roleProcedure("operator", "admin").query(
-      ({ ctx }) => listPendingAppointmentChangeRequests(ctx.supabase)
-    ),
-    resolveAppointmentChange: roleProcedure("operator", "admin")
+    completeAppointment: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
+      .input(
+        z.object({
+          appointmentId: z.string().uuid(),
+          paymentReceived: z.boolean().default(false),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        await completeAppointment(
+          ctx.supabase,
+          input.appointmentId,
+          input.paymentReceived
+        );
+        return { success: true };
+      }),
+    pendingAppointmentChanges: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    ).query(({ ctx }) => listPendingAppointmentChangeRequests(ctx.supabase)),
+    resolveAppointmentChange: roleProcedure(
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
       .input(
         z.object({
           requestId: z.string().uuid(),
@@ -383,6 +529,9 @@ export const appRouter = router({
   }),
 
   clinic: router({
+    specialties: publicProcedure.query(({ ctx }) =>
+      listSpecialties(ctx.supabase)
+    ),
     professionals: publicProcedure
       .input(
         z
@@ -393,12 +542,18 @@ export const appRouter = router({
           .optional()
       )
       .query(({ ctx, input }) => listProfessionals(ctx.supabase, input)),
-    availability: roleProcedure("patient")
+    availability: roleProcedure(
+      "patient",
+      "receptionist",
+      "clinic_admin",
+      "global_admin"
+    )
       .input(
         z.object({
           professionalId: z.string().uuid(),
           from: z.string().date(),
           to: z.string().date(),
+          modality: z.enum(["in_person", "telehealth"]),
         })
       )
       .query(({ ctx, input }) =>
@@ -406,12 +561,19 @@ export const appRouter = router({
           ctx.supabase,
           input.professionalId,
           input.from,
-          input.to
+          input.to,
+          input.modality
         )
       ),
-    myAppointments: roleProcedure("patient").query(({ ctx }) =>
-      listPatientAppointmentsWithDetails(ctx.supabase, ctx.user.id)
-    ),
+    myAppointments: roleProcedure("patient").query(async ({ ctx }) => {
+      await expireStaleHolds(ctx.supabase);
+      return listPatientAppointmentsWithDetails(ctx.supabase, ctx.user.id);
+    }),
+    submitHeld: roleProcedure("patient")
+      .input(z.object({ appointmentId: z.string().uuid() }))
+      .mutation(({ ctx, input }) =>
+        submitHeldAppointment(ctx.supabase, input.appointmentId)
+      ),
     appointmentDocuments: roleProcedure("patient")
       .input(z.object({ appointmentId: z.string().uuid() }))
       .query(({ ctx, input }) =>
@@ -446,6 +608,10 @@ export const appRouter = router({
           startsAt: z.coerce.date(),
           endsAt: z.coerce.date(),
           patientProfileId: z.string().uuid(),
+          modality: z.enum(["in_person", "telehealth"]),
+          coverageType: z.enum(["private", "insurance"]),
+          insurancePlanId: z.string().uuid().nullable(),
+          insuranceMemberNumber: z.string().trim().max(80).nullable(),
         })
       )
       .mutation(({ ctx, input }) => createHeldAppointment(ctx.supabase, input)),
@@ -461,11 +627,9 @@ export const appRouter = router({
       .mutation(({ ctx, input }) =>
         updateHeldAppointment(ctx.supabase, input.appointmentId, input)
       ),
-    deleteHeldSlot: roleProcedure("patient")
-      .input(z.object({ appointmentId: z.string().uuid() }))
-      .mutation(({ ctx, input }) =>
-        deleteHeldAppointment(ctx.supabase, input.appointmentId)
-      ),
+    // Cancelamento de reservas: use clinic.requestChange({ kind: "cancellation" }).
+    // Excluir o agendamento não é possível porque appointment_history o referencia
+    // com ON DELETE RESTRICT.
   }),
 });
 

@@ -11,14 +11,19 @@ function storage() {
 }
 
 describe("GGL saude auth flow", () => {
-  it("accepts the three selectable profiles and builds their dashboard routes", () => {
+  it("accepts registered roles and builds their dashboard routes", () => {
     expect(isAppRole("patient")).toBe(true);
     expect(isAppRole("doctor")).toBe(true);
-    expect(isAppRole("operator")).toBe(true);
+    expect(isAppRole("health_professional")).toBe(true);
+    expect(isAppRole("receptionist")).toBe(true);
+    expect(isAppRole("clinic_admin")).toBe(true);
+    expect(isAppRole("global_admin")).toBe(true);
+    expect(isAppRole("operator")).toBe(false);
     expect(isAppRole("admin")).toBe(false);
     expect(dashboardPath("patient")).toBe("/dashboard/patient");
     expect(dashboardPath("doctor")).toBe("/dashboard/doctor");
-    expect(dashboardPath("operator")).toBe("/dashboard/operator");
+    expect(dashboardPath("receptionist")).toBe("/dashboard/receptionist");
+    expect(dashboardPath("global_admin")).toBe("/dashboard/global_admin");
   });
 
   it("persists the selected profile and clears it on logout", () => {

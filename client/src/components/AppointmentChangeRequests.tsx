@@ -43,7 +43,7 @@ export default function AppointmentChangeRequests() {
   if (requests.isLoading || agenda.isLoading) {
     return (
       <p
-        className="flex items-center gap-2 py-8 text-sm text-slate-500"
+        className="flex items-center gap-2 py-8 text-sm text-slate-600"
         role="status"
       >
         <LoaderCircle className="h-4 w-4 animate-spin" /> Carregando
@@ -59,7 +59,7 @@ export default function AppointmentChangeRequests() {
           <p className="font-semibold">
             Não foi possível carregar as solicitações.
           </p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             Confirme que a migração de histórico e solicitações foi aplicada e
             que sua conta tem acesso à clínica.
           </p>
@@ -85,13 +85,13 @@ export default function AppointmentChangeRequests() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm font-semibold text-[#18AFA0]">
+        <p className="text-sm font-semibold text-primary">
           Operação da clínica
         </p>
         <h2 className="mt-1 text-3xl font-bold tracking-tight">
           Solicitações de alteração
         </h2>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-600">
           Avalie cancelamentos e remarcações pendentes da sua clínica.
         </p>
       </div>
@@ -130,11 +130,11 @@ export default function AppointmentChangeRequests() {
                           {formatDate(request.requested_starts_at)}
                         </p>
                       )}
-                      <p className="mt-2 text-sm leading-6 text-slate-700">
+                      <p className="mt-2 text-sm leading-6 text-slate-600">
                         <strong>Motivo:</strong> {request.reason}
                       </p>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-600">
                       Recebida em {formatDate(request.created_at)}
                     </p>
                   </div>
@@ -184,7 +184,7 @@ export default function AppointmentChangeRequests() {
                             resolutionNotes[request.id] || undefined,
                         })
                       }
-                      className="bg-[#087A92] text-white hover:bg-[#076b80]"
+                      className="bg-primary text-white hover:bg-primary-strong"
                     >
                       {resolveRequest.isPending ? (
                         <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
@@ -213,7 +213,7 @@ export default function AppointmentChangeRequests() {
               );
             })
           ) : (
-            <p className="p-6 text-sm text-slate-500">
+            <p className="p-6 text-sm text-slate-600">
               Não há solicitações aguardando análise.
             </p>
           )}

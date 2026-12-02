@@ -6,7 +6,7 @@ import {
   TEMPORARY_HOLD_MINUTES,
 } from "../shared/bookingRules";
 
-describe("CLINIMED booking rules", () => {
+describe("GGL saude booking rules", () => {
   it("blocks exactly at the third failed login attempt", () => {
     expect(shouldTemporarilyBlock(2)).toBe(false);
     expect(shouldTemporarilyBlock(3)).toBe(true);

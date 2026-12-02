@@ -19,8 +19,10 @@ const sections: { id: ProfileSection; label: string }[] = [
 const roleLabels: Record<string, string> = {
   patient: "Paciente",
   doctor: "Médico",
-  operator: "Operador",
-  admin: "Administrador",
+  health_professional: "Profissional de saúde",
+  receptionist: "Recepcionista",
+  clinic_admin: "Administrador da clínica",
+  global_admin: "Administrador geral do GGL saude",
   user: "Usuário",
 };
 
@@ -33,7 +35,7 @@ export function ProfileNavigation({
 }) {
   return (
     <section aria-label="Minha conta" className="mb-6">
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
+      <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-600">
         Minha conta
       </p>
       <nav aria-label="Navegação do perfil" className="flex flex-wrap gap-2">
@@ -46,7 +48,7 @@ export function ProfileNavigation({
             onClick={() => onSelect(section.id)}
             className={
               active === section.id
-                ? "bg-[#087A92] text-white hover:bg-[#076b80]"
+                ? "bg-primary text-white hover:bg-primary-strong"
                 : "border-slate-200"
             }
           >
@@ -87,7 +89,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
 
   if (profile.isLoading) {
     return (
-      <div className="flex items-center gap-2 py-8 text-sm text-slate-500" role="status">
+      <div className="flex items-center gap-2 py-8 text-sm text-slate-600" role="status">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         Carregando seus dados…
       </div>
@@ -99,10 +101,10 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
       <Card className="max-w-2xl border-0 shadow-sm">
         <CardContent className="space-y-4 p-6">
           <p className="font-semibold">Não foi possível carregar seu perfil.</p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             Entre com sua conta para consultar e atualizar os dados do perfil.
           </p>
-          <Button type="button" onClick={startLogin} className="bg-[#087A92] hover:bg-[#076b80]">
+          <Button type="button" onClick={startLogin} className="bg-primary hover:bg-primary-strong">
             Entrar
           </Button>
         </CardContent>
@@ -120,7 +122,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <p className="mb-2 text-sm font-medium text-[#18AFA0]">Minha conta</p>
+        <p className="mb-2 text-sm font-medium text-primary">Minha conta</p>
         <h2 className="text-3xl font-bold tracking-tight">
           {section === "profile"
             ? "Perfil"
@@ -128,7 +130,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
               ? "Editar perfil"
               : "Meus dados"}
         </h2>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-600">
           Consulte e mantenha atualizadas as informações da sua conta.
         </p>
       </div>
@@ -163,7 +165,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
                   onChange={(event) => setEmail(event.target.value)}
                   aria-invalid={Boolean(updateProfile.error)}
                 />
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   E-mail de contato do perfil; ele não altera o e-mail usado para entrar.
                 </p>
               </div>
@@ -175,7 +177,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
               <Button
                 type="submit"
                 disabled={updateProfile.isPending}
-                className="bg-[#087A92] hover:bg-[#076b80]"
+                className="bg-primary hover:bg-primary-strong"
               >
                 {updateProfile.isPending && (
                   <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
@@ -188,13 +190,13 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
       ) : section === "profile" ? (
         <Card className="border-0 shadow-sm">
           <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#087A92]/10 text-[#087A92]">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
               <UserRound className="h-8 w-8" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="text-xl font-bold">{fullName}</h3>
-              <p className="mt-1 truncate text-sm text-slate-500">{emailAddress}</p>
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#18AFA0]/10 px-3 py-1 text-xs font-semibold text-[#087A92]">
+              <p className="mt-1 truncate text-sm text-slate-600">{emailAddress}</p>
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                 {roleLabels[user.role] ?? "Usuário"}
               </span>
@@ -223,7 +225,7 @@ export function ProfilePage({ section }: { section: ProfileSection }) {
 function DataRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[180px_1fr] sm:gap-4">
-      <dt className="text-sm text-slate-500">{label}</dt>
+      <dt className="text-sm text-slate-600">{label}</dt>
       <dd className="break-words text-sm font-medium text-slate-900">{value}</dd>
     </div>
   );

@@ -1,11 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { isAdult, isValidCpf, passwordStrength } from "../shared/registration";
+import {
+  isAdult,
+  isFullName,
+  isValidBrazilianPhone,
+  isValidCpf,
+  passwordStrength,
+} from "../shared/registration";
 
 describe("registration validation", () => {
+  it("requires a first and last name", () => {
+    expect(isFullName("Maria Silva")).toBe(true);
+    expect(isFullName("Maria")).toBe(false);
+  });
+
   it("validates CPF check digits and rejects repeated digits", () => {
     expect(isValidCpf("529.982.247-25")).toBe(true);
     expect(isValidCpf("529.982.247-26")).toBe(false);
     expect(isValidCpf("111.111.111-11")).toBe(false);
+  });
+
+  it("accepts Brazilian mobile numbers and rejects malformed phone numbers", () => {
+    expect(isValidBrazilianPhone("(11) 98765-4321")).toBe(true);
+    expect(isValidBrazilianPhone("(00) 98765-4321")).toBe(false);
+    expect(isValidBrazilianPhone("(11) 88765-4321")).toBe(false);
+    expect(isValidBrazilianPhone("1132654321")).toBe(false);
   });
 
   it("checks adult age against the birthday in the current year", () => {

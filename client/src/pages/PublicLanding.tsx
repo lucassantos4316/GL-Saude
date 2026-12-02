@@ -1,9 +1,23 @@
+import type { PublicProfessional } from "@/lib/supabaseTypes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ClinicBentoGallery } from "@/components/blocks/clinic-bento-gallery";
+import { DoctorTeamGrid } from "@/components/blocks/doctor-team-grid";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { BrandLogo } from "@/components/BrandLogo";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { isSupabaseConfigured } from "@/lib/supabase";
+import {
+  listClinicCatalog,
+  type ClinicCatalogEntry,
+} from "@/lib/clinicCatalog";
 import { trpc } from "@/lib/trpc";
 import type { Database } from "@/lib/database.types";
 import {
@@ -16,18 +30,17 @@ import {
   HeartPulse,
   LoaderCircle,
   MapPin,
+  Menu,
   Search,
   ShieldCheck,
   Stethoscope,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-type Clinic = Pick<
-  Database["public"]["Tables"]["clinics"]["Row"],
-  "id" | "name" | "city" | "timezone"
->;
+type Clinic = ClinicCatalogEntry;
 type BookingKind = "consultation" | "exam";
-type Professional = Database["public"]["Tables"]["professionals"]["Row"];
+type Professional = PublicProfessional;
 
 const faq = [
   {
@@ -71,6 +84,9 @@ export default function PublicLanding({
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [clinicsLoading, setClinicsLoading] = useState(isSupabaseConfigured);
   const [clinicsError, setClinicsError] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileProfessional, setProfileProfessional] =
+    useState<Professional | null>(null);
   const professionals = trpc.clinic.professionals.useQuery();
 
   useEffect(() => {
@@ -79,18 +95,9 @@ export default function PublicLanding({
 
     void (async () => {
       try {
-        const { data, error } = await supabase
-          .from("clinics")
-          .select("id, name, city, timezone")
-          .order("name")
-          .limit(6);
+        const catalog = await listClinicCatalog();
         if (!active) return;
-        if (error) {
-          console.error("[PublicLanding] Could not load clinics:", error);
-          setClinicsError(true);
-        } else {
-          setClinics(data ?? []);
-        }
+        setClinics(catalog.clinics);
       } catch (error) {
         if (!active) return;
         console.error("[PublicLanding] Could not load clinics:", error);
@@ -142,34 +149,39 @@ export default function PublicLanding({
   const matchingClinics = useMemo(() => {
     const results = clinics.filter(clinic => {
       const searchable =
-        `${clinic.name} ${clinic.city ?? ""}`.toLocaleLowerCase("pt-BR");
+        `${clinic.name} ${clinic.city ?? ""} ${clinic.address ?? ""}`.toLocaleLowerCase(
+          "pt-BR"
+        );
       return !normalizedSearch || searchable.includes(normalizedSearch);
     });
     return results.slice(0, 4);
   }, [clinics, normalizedSearch]);
 
   return (
-    <div className="min-h-screen bg-[#f7fbfb] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-          <a href="/" aria-label="GGL Saúde — início">
+    <div className="min-h-screen bg-background text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <a href="/" aria-label="GGL saude — início">
             <BrandLogo />
           </a>
           <nav
             aria-label="Navegação principal"
-            className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex"
+            className="hidden items-center gap-5 text-sm font-medium text-slate-600 xl:flex"
           >
-            <a href="#especialidades" className="hover:text-[#087A92]">
-              Especialidades
+            <a href="#inicio" className="hover:text-primary">
+              Início
             </a>
-            <a href="#unidades" className="hover:text-[#087A92]">
-              Clínicas
+            <a href="#especialidades" className="hover:text-primary">
+              Consultas
             </a>
-            <a href="#como-funciona" className="hover:text-[#087A92]">
-              Como funciona
+            <a href="#exames" className="hover:text-primary">
+              Exames
             </a>
-            <a href="#duvidas" className="hover:text-[#087A92]">
-              Dúvidas
+            <a href="#busca" className="hover:text-primary">
+              Profissionais
+            </a>
+            <a href="#unidades" className="hover:text-primary">
+              Unidades
             </a>
           </nav>
           <div className="flex items-center gap-2">
@@ -187,33 +199,102 @@ export default function PublicLanding({
             <Button
               type="button"
               onClick={onRegister}
-              className="hidden bg-[#087A92] text-white hover:bg-[#076b80] sm:inline-flex"
+              className="hidden bg-primary text-white hover:bg-primary-strong md:inline-flex"
             >
               Criar conta
             </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="xl:hidden"
+              aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="public-mobile-navigation"
+              onClick={() => setMobileMenuOpen(open => !open)}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </Button>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <nav
+            id="public-mobile-navigation"
+            aria-label="Navegação principal"
+            className="border-t border-slate-200 bg-white p-3 shadow-lg xl:hidden"
+          >
+            <div className="mx-auto grid max-w-7xl gap-1">
+              {[
+                ["Início", "#inicio"],
+                ["Consultas", "#especialidades"],
+                ["Exames", "#exames"],
+                ["Profissionais", "#busca"],
+                ["Unidades de atendimento", "#unidades"],
+                ["Como funciona", "#como-funciona"],
+              ].map(([label, href]) => (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl px-3 py-3 text-sm font-medium text-slate-600 hover:bg-secondary hover:text-primary"
+                >
+                  {label}
+                  {href === "#exames" && (
+                    <span className="ml-2 text-xs text-slate-600">
+                      em breve
+                    </span>
+                  )}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onRegister();
+                }}
+                className="rounded-xl px-3 py-3 text-left text-sm font-semibold text-primary hover:bg-secondary"
+              >
+                Criar conta
+              </button>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main>
-        <section className="overflow-hidden bg-gradient-to-br from-[#063f50] via-[#087A92] to-[#18AFA0] text-white">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <section
+          id="inicio"
+          className="relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-foreground via-primary to-primary text-white"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full border border-white/10 bg-white/5 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-primary-strong/15 blur-3xl"
+          />
+          <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div className="relative z-10">
               <Badge className="mb-6 border-white/20 bg-white/10 text-white hover:bg-white/10">
                 Cuidado conectado, no seu ritmo
               </Badge>
               <h1 className="max-w-2xl text-4xl font-extrabold leading-tight tracking-[-0.04em] sm:text-6xl">
-                Encontre cuidado de saúde com mais facilidade.
+                Seu cuidado com a saúde começa aqui.
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-8 text-white/80">
-                Descubra profissionais e unidades, organize seus atendimentos e
-                acompanhe sua jornada em um só lugar.
+                Agende consultas, acompanhe seus atendimentos e tenha suas
+                informações de saúde em um só lugar.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button
                   type="button"
                   onClick={() => onBook("consultation")}
-                  className="h-12 bg-white px-5 font-semibold text-[#087A92] hover:bg-slate-100"
+                  className="h-12 bg-white px-5 font-semibold text-primary hover:bg-slate-100"
                 >
                   <Stethoscope className="mr-2 h-4 w-4" />
                   Agendar consulta
@@ -221,11 +302,12 @@ export default function PublicLanding({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => onBook("exam")}
-                  className="h-12 border-white/50 bg-transparent px-5 font-semibold text-white hover:bg-white/10 hover:text-white"
+                  disabled
+                  title="O agendamento de exames ainda não está disponível"
+                  className="h-12 border-white/30 bg-white/5 px-5 font-semibold text-white/70"
                 >
                   <FileText className="mr-2 h-4 w-4" />
-                  Agendar exame
+                  Exames em breve
                 </Button>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/80">
@@ -241,7 +323,7 @@ export default function PublicLanding({
             <Card className="relative border-0 bg-white text-slate-900 shadow-2xl">
               <CardContent className="space-y-5 p-6 sm:p-8">
                 <div>
-                  <p className="text-sm font-semibold text-[#18AFA0]">
+                  <p className="text-sm font-semibold text-primary">
                     Encontre atendimento
                   </p>
                   <h2 className="mt-1 text-2xl font-bold tracking-tight">
@@ -253,7 +335,7 @@ export default function PublicLanding({
                 </label>
                 <div className="relative">
                   <Search
-                    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
                     aria-hidden="true"
                   />
                   <Input
@@ -268,37 +350,38 @@ export default function PublicLanding({
                   <button
                     type="button"
                     onClick={() => onBook("consultation")}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-[#18AFA0] hover:bg-[#18AFA0]/5"
+                    className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-primary hover:bg-primary/5"
                   >
-                    <span className="rounded-lg bg-[#087A92]/10 p-2 text-[#087A92]">
+                    <span className="rounded-lg bg-primary/10 p-2 text-primary">
                       <Stethoscope className="h-5 w-5" />
                     </span>
                     <span>
                       <span className="block font-semibold">Consultas</span>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-slate-600">
                         Encontre um profissional
                       </span>
                     </span>
-                    <ArrowRight className="ml-auto h-4 w-4 text-slate-400" />
+                    <ArrowRight className="ml-auto h-4 w-4 text-slate-600" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => onBook("exam")}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-[#18AFA0] hover:bg-[#18AFA0]/5"
+                    disabled
+                    title="O agendamento de exames ainda não está disponível"
+                    className="flex cursor-not-allowed items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left opacity-70"
                   >
-                    <span className="rounded-lg bg-[#18AFA0]/10 p-2 text-[#087A92]">
+                    <span className="rounded-lg bg-primary/10 p-2 text-primary">
                       <FileText className="h-5 w-5" />
                     </span>
                     <span>
                       <span className="block font-semibold">Exames</span>
-                      <span className="text-xs text-slate-500">
-                        Consulte unidades disponíveis
+                      <span className="text-xs text-slate-600">
+                        Agendamento em breve
                       </span>
                     </span>
-                    <ArrowRight className="ml-auto h-4 w-4 text-slate-400" />
+                    <ArrowRight className="ml-auto h-4 w-4 text-slate-600" />
                   </button>
                 </div>
-                <p className="text-xs leading-5 text-slate-500">
+                <p className="text-xs leading-5 text-slate-600">
                   Os serviços e locais exibidos dependem do cadastro e da
                   disponibilidade de cada clínica.
                 </p>
@@ -307,19 +390,21 @@ export default function PublicLanding({
           </div>
         </section>
 
+        <ClinicBentoGallery />
+
         <section
           id="especialidades"
           className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8"
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-sm font-semibold text-[#18AFA0]">
+              <p className="text-sm font-semibold text-primary">
                 Explore cuidados
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">
                 Encontre sua especialidade
               </h2>
-              <p className="mt-2 text-slate-500">
+              <p className="mt-2 text-slate-600">
                 Opções exibidas conforme os profissionais cadastrados.
               </p>
             </div>
@@ -333,7 +418,7 @@ export default function PublicLanding({
           </div>
           {professionals.isLoading ? (
             <p
-              className="mt-6 flex items-center gap-2 text-sm text-slate-500"
+              className="mt-6 flex items-center gap-2 text-sm text-slate-600"
               role="status"
             >
               <LoaderCircle className="h-4 w-4 animate-spin" /> Carregando
@@ -359,14 +444,14 @@ export default function PublicLanding({
                       .getElementById("busca")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-[#18AFA0] hover:text-[#087A92]"
+                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:border-primary hover:text-primary"
                 >
                   {specialty}
                 </button>
               ))}
             </div>
           ) : (
-            <p className="mt-6 rounded-xl bg-white p-5 text-sm text-slate-500">
+            <p className="mt-6 rounded-xl bg-white p-5 text-sm text-slate-600">
               As especialidades aparecerão aqui quando os profissionais forem
               cadastrados.
             </p>
@@ -382,11 +467,20 @@ export default function PublicLanding({
               <h2 className="text-2xl font-bold tracking-tight">
                 {normalizedSearch
                   ? `Resultados para “${search.trim()}”`
-                  : "Profissionais em destaque"}
+                  : "Equipe médica"}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Informações carregadas do catálogo do GL Saúde.
+              <p className="mt-1 text-sm text-slate-600">
+                Profissionais vinculados às unidades cadastradas no GGL saude.
               </p>
+              {!normalizedSearch &&
+                matchingProfessionals.some(
+                  professional => professional.is_demo
+                ) && (
+                  <p className="mt-2 text-xs text-slate-600">
+                    Os perfis demonstrativos usam nomes, registros CRM, valores
+                    e imagens fictícios.
+                  </p>
+                )}
             </div>
             {normalizedSearch && (
               <Button
@@ -399,7 +493,7 @@ export default function PublicLanding({
             )}
           </div>
           {professionals.isLoading ? (
-            <p className="text-sm text-slate-500">Carregando profissionais…</p>
+            <p className="text-sm text-slate-600">Carregando profissionais…</p>
           ) : professionals.isError ? (
             <p
               className="rounded-xl bg-red-50 p-4 text-sm text-red-700"
@@ -409,39 +503,49 @@ export default function PublicLanding({
               tente novamente mais tarde.
             </p>
           ) : matchingProfessionals.length ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {matchingProfessionals.map((professional: Professional) => (
-                <Card key={professional.id} className="border-0 shadow-sm">
-                  <CardContent className="flex h-full flex-col p-5">
-                    <div className="flex items-start gap-3">
-                      <div className="rounded-xl bg-[#087A92]/10 p-3 text-[#087A92]">
-                        <Stethoscope className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="font-bold">
-                          {professional.display_name}
-                        </h3>
-                        <p className="mt-1 text-sm text-slate-500">
-                          {professional.specialty}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-4 space-y-2 text-sm text-slate-500">
-                      {clinicById.get(professional.clinic_id) && (
-                        <p className="flex items-center gap-2">
-                          <Building2 className="h-4 w-4 shrink-0" />
-                          {clinicById.get(professional.clinic_id)?.name}
-                        </p>
-                      )}
-                      {clinicById.get(professional.clinic_id)?.city && (
-                        <p className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4 shrink-0" />
-                          {clinicById.get(professional.clinic_id)?.city}
-                        </p>
-                      )}
+            <>
+              <DoctorTeamGrid
+                professionals={matchingProfessionals}
+                clinicById={clinicById}
+                onBook={(professionalId, clinicId) =>
+                  onBook("consultation", professionalId, clinicId)
+                }
+                onViewProfile={setProfileProfessional}
+              />
+              {profileProfessional && (
+                <Dialog
+                  open
+                  onOpenChange={open => {
+                    if (!open) setProfileProfessional(null);
+                  }}
+                >
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>
+                        {profileProfessional.display_name}
+                      </DialogTitle>
+                      <DialogDescription>
+                        Perfil demonstrativo; nome e registro profissional são
+                        fictícios.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-3 text-sm text-slate-600">
+                      <p className="font-semibold text-primary">
+                        {profileProfessional.specialty} ·{" "}
+                        {profileProfessional.crm}
+                      </p>
+                      <p className="leading-6">
+                        {profileProfessional.bio ??
+                          "A unidade ainda não cadastrou uma apresentação profissional."}
+                      </p>
+                      <p>
+                        Atendimento:{" "}
+                        {clinicById.get(profileProfessional.clinic_id)?.name ??
+                          "Clínica não informada"}
+                      </p>
                       <p>
                         Consulta particular: R${" "}
-                        {professional.consultation_price
+                        {profileProfessional.consultation_price
                           .toFixed(2)
                           .replace(".", ",")}
                       </p>
@@ -451,21 +555,21 @@ export default function PublicLanding({
                       onClick={() =>
                         onBook(
                           "consultation",
-                          professional.id,
-                          professional.clinic_id
+                          profileProfessional.id,
+                          profileProfessional.clinic_id
                         )
                       }
-                      className="mt-5 w-full bg-[#087A92] text-white hover:bg-[#076b80]"
+                      className="bg-primary text-white hover:bg-primary-strong"
                     >
-                      Agendar com este profissional{" "}
+                      Agendar consulta
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  </DialogContent>
+                </Dialog>
+              )}
+            </>
           ) : (
-            <p className="rounded-xl bg-white p-5 text-sm text-slate-500">
+            <p className="rounded-xl bg-white p-5 text-sm text-slate-600">
               {normalizedSearch
                 ? "Nenhum profissional corresponde à busca. Experimente outro nome, especialidade ou cidade."
                 : "Nenhum profissional está disponível no catálogo neste momento."}
@@ -476,19 +580,19 @@ export default function PublicLanding({
         <section id="unidades" className="scroll-mt-24 bg-white py-16">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-[#18AFA0]">
+              <p className="text-sm font-semibold text-primary">
                 Rede de atendimento
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">
                 Clínicas e unidades
               </h2>
-              <p className="mt-2 text-slate-500">
+              <p className="mt-2 text-slate-600">
                 Consulte os locais cadastrados na plataforma.
               </p>
             </div>
             {clinicsLoading ? (
               <p
-                className="mt-6 flex items-center gap-2 text-sm text-slate-500"
+                className="mt-6 flex items-center gap-2 text-sm text-slate-600"
                 role="status"
               >
                 <LoaderCircle className="h-4 w-4 animate-spin" /> Carregando
@@ -507,22 +611,39 @@ export default function PublicLanding({
                 {matchingClinics.map(clinic => (
                   <Card
                     key={clinic.id}
-                    className="border border-slate-100 shadow-none"
+                    className="border border-slate-200 shadow-none"
                   >
                     <CardContent className="p-5">
-                      <Building2 className="h-5 w-5 text-[#087A92]" />
+                      {clinic.logo_url ? (
+                        <img
+                          src={clinic.logo_url}
+                          alt={`Logo de ${clinic.name}`}
+                          className="h-12 w-12 rounded-2xl object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary text-white">
+                          <Building2 className="h-6 w-6" />
+                        </div>
+                      )}
                       <h3 className="mt-4 font-bold">{clinic.name}</h3>
-                      <p className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+                      <p className="mt-2 flex items-center gap-2 text-sm text-slate-600">
                         <MapPin className="h-4 w-4 shrink-0" />{" "}
-                        {clinic.city || "Localização não informada"}
+                        {[clinic.address, clinic.city]
+                          .filter(Boolean)
+                          .join(" · ") || "Localização não informada"}
                       </p>
+                      {clinic.phone && (
+                        <p className="mt-2 text-sm text-slate-600">
+                          Telefone: {clinic.phone}
+                        </p>
+                      )}
                       <Button
                         type="button"
                         variant="link"
                         onClick={() =>
                           onBook("consultation", undefined, clinic.id)
                         }
-                        className="mt-3 h-auto p-0 text-[#087A92]"
+                        className="mt-3 h-auto p-0 text-primary"
                       >
                         Explorar profissionais{" "}
                         <ArrowRight className="ml-1 h-4 w-4" />
@@ -532,12 +653,47 @@ export default function PublicLanding({
                 ))}
               </div>
             ) : (
-              <p className="mt-6 rounded-xl bg-[#f7fbfb] p-5 text-sm text-slate-500">
+              <p className="mt-6 rounded-xl bg-background p-5 text-sm text-slate-600">
                 {normalizedSearch
                   ? "Nenhuma clínica corresponde à busca informada."
-                  : "As clínicas serão exibidas aqui assim que forem cadastradas no GL Saúde."}
+                  : "As clínicas serão exibidas aqui assim que forem cadastradas no GGL saude."}
               </p>
             )}
+          </div>
+        </section>
+
+        <section
+          id="exames"
+          className="scroll-mt-24 mx-auto max-w-7xl px-5 py-12 sm:px-8"
+        >
+          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-border bg-gradient-to-br from-white to-secondary p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="flex items-start gap-4">
+              <div className="rounded-2xl bg-primary/10 p-3 text-primary">
+                <FileText className="h-6 w-6" />
+              </div>
+              <div>
+                <Badge
+                  variant="outline"
+                  className="mb-2 border-border bg-white text-primary"
+                >
+                  Em breve
+                </Badge>
+                <h2 className="text-xl font-bold">Agendamento de exames</h2>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+                  O catálogo e a disponibilidade de exames ainda não estão
+                  habilitados. Esta área será ativada quando as unidades
+                  cadastrarem os serviços e horários.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled
+              title="O agendamento de exames ainda não está disponível"
+            >
+              Exames em breve
+            </Button>
           </div>
         </section>
 
@@ -546,7 +702,7 @@ export default function PublicLanding({
           className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8"
         >
           <div className="text-center">
-            <p className="text-sm font-semibold text-[#18AFA0]">
+            <p className="text-sm font-semibold text-primary">
               Simples do começo ao fim
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight">
@@ -577,13 +733,13 @@ export default function PublicLanding({
               <Card key={item.number} className="border-0 shadow-sm">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#18AFA0]">
+                    <span className="text-sm font-bold text-primary">
                       {item.number}
                     </span>
-                    <item.icon className="h-5 w-5 text-[#087A92]" />
+                    <item.icon className="h-5 w-5 text-primary" />
                   </div>
                   <h3 className="mt-5 text-lg font-bold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
                     {item.text}
                   </p>
                 </CardContent>
@@ -592,37 +748,89 @@ export default function PublicLanding({
           </div>
         </section>
 
-        <section className="bg-[#eaf7f5] py-14">
-          <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-3">
-            {[
-              {
-                icon: Clock3,
-                title: "Sua rotina em ordem",
-                text: "Acompanhe reservas e horários em uma área dedicada.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "Acesso responsável",
-                text: "Perfis e permissões ajudam a proteger informações pessoais.",
-              },
-              {
-                icon: HeartPulse,
-                title: "Cuidado conectado",
-                text: "Profissionais e pacientes compartilham uma jornada mais organizada.",
-              },
-            ].map(item => (
-              <div key={item.title} className="flex gap-4">
-                <div className="h-fit rounded-xl bg-white p-3 text-[#087A92]">
-                  <item.icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold">{item.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">
-                    {item.text}
-                  </p>
-                </div>
-              </div>
-            ))}
+        <section id="funcionalidades" className="bg-secondary py-14">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="mb-8 max-w-2xl">
+              <p className="text-sm font-semibold text-primary">
+                Ferramentas para sua jornada
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight">
+                Cuidado organizado em um só lugar
+              </h2>
+              <p className="mt-2 text-slate-600">
+                Recursos disponíveis conforme os cadastros e serviços
+                habilitados na plataforma.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {[
+                {
+                  icon: CalendarDays,
+                  title: "Agendamento online",
+                  text: "Consulte profissionais, unidades e horários cadastrados.",
+                  status: "Disponível",
+                },
+                {
+                  icon: Clock3,
+                  title: "Acompanhamento de consultas",
+                  text: "Confira o status das reservas e os próximos atendimentos.",
+                  status: "Disponível",
+                },
+                {
+                  icon: CheckCircle2,
+                  title: "Histórico de atendimentos",
+                  text: "Acesse consultas e reservas vinculadas ao seu perfil.",
+                  status: "Disponível",
+                },
+                {
+                  icon: FileText,
+                  title: "Exames e documentos",
+                  text: "Documentos associados a atendimentos aparecem quando disponíveis e autorizados.",
+                  status: "Parcial",
+                },
+                {
+                  icon: HeartPulse,
+                  title: "Comunicação com profissionais",
+                  text: "Mensagens diretas ainda não estão habilitadas; use os canais da unidade.",
+                  status: "Em desenvolvimento",
+                },
+                {
+                  icon: ShieldCheck,
+                  title: "Gestão de agendamentos",
+                  text: "Solicite alterações conforme o status e as regras da clínica.",
+                  status: "Disponível",
+                },
+              ].map(item => (
+                <Card
+                  key={item.title}
+                  className="border border-slate-200 bg-white shadow-[0_8px_28px_rgba(23,52,58,0.04)]"
+                >
+                  <CardContent className="h-full p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="rounded-xl bg-primary/10 p-3 text-primary">
+                        <item.icon className="h-5 w-5" />
+                      </div>
+                      <Badge
+                        variant="outline"
+                        className={`border ${
+                          item.status === "Disponível"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                            : item.status === "Parcial"
+                              ? "border-amber-200 bg-amber-50 text-amber-800"
+                              : "border-indigo-200 bg-indigo-50 text-indigo-700"
+                        }`}
+                      >
+                        {item.status}
+                      </Badge>
+                    </div>
+                    <h3 className="mt-5 font-bold">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">
+                      {item.text}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -631,7 +839,7 @@ export default function PublicLanding({
           className="mx-auto max-w-4xl scroll-mt-24 px-5 py-16 sm:px-8"
         >
           <div className="text-center">
-            <p className="text-sm font-semibold text-[#18AFA0]">
+            <p className="text-sm font-semibold text-primary">
               Estamos aqui para ajudar
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight">
@@ -653,7 +861,7 @@ export default function PublicLanding({
         </section>
       </main>
 
-      <footer id="contato" className="bg-[#073f4c] text-white">
+      <footer id="contato" className="bg-foreground text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-3">
           <div>
             <BrandLogo className="[&_div]:text-white" />
@@ -679,13 +887,7 @@ export default function PublicLanding({
               >
                 Agendar consulta
               </button>
-              <button
-                type="button"
-                onClick={() => onBook("exam")}
-                className="hover:text-white"
-              >
-                Agendar exame
-              </button>
+              <span>Agendamento de exames em breve</span>
             </div>
           </div>
           <div>
@@ -731,7 +933,7 @@ export default function PublicLanding({
           </div>
         </div>
         <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/50">
-          © {new Date().getFullYear()} GGL Saúde. Cuidado conectado.
+          © {new Date().getFullYear()} GGL saude. Cuidado conectado.
         </div>
       </footer>
     </div>

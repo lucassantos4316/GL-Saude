@@ -1,6 +1,15 @@
-export type AppRole = "patient" | "doctor" | "operator";
+import type { AppRole } from "./types";
 
-export const APP_ROLES: readonly AppRole[] = ["patient", "doctor", "operator"];
+export type { AppRole };
+
+export const APP_ROLES: readonly AppRole[] = [
+  "patient",
+  "doctor",
+  "health_professional",
+  "receptionist",
+  "clinic_admin",
+  "global_admin",
+];
 
 export function isAppRole(value: string | null | undefined): value is AppRole {
   return value !== null && value !== undefined && APP_ROLES.includes(value as AppRole);

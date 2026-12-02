@@ -4,8 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { appointmentStatusLabel } from "@/lib/appointmentStatus";
 import { trpc } from "@/lib/trpc";
-import type { Tables } from "@/lib/supabaseTypes";
+import type { PublicProfessional, Tables } from "@/lib/supabaseTypes";
 import {
   CalendarClock,
   ChevronDown,
@@ -22,7 +23,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type Appointment = Tables<"appointments"> & {
-  professional: Tables<"professionals"> | null;
+  professional: PublicProfessional | null;
   clinic: Tables<"clinics"> | null;
   payments: Tables<"payments">[];
   changeRequests: Tables<"appointment_change_requests">[];
@@ -35,19 +36,19 @@ type AvailabilitySlot = {
   timezone: string;
 };
 
-const statusLabels: Record<string, string> = {
-  held: "Reserva temporária",
-  pending_payment: "Pagamento pendente",
-  confirmed: "Confirmado",
-  cancelled: "Cancelado",
-  completed: "Concluído",
-};
-
 const paymentStatusLabels: Record<string, string> = {
   pending: "Pendente",
   confirmed: "Confirmado",
   failed: "Falhou",
   refunded: "Reembolsado",
+  cancelled: "Cancelado",
+};
+
+const paymentMethodLabels: Record<string, string> = {
+  pix: "Pix",
+  credit_card: "Cartão de crédito",
+  on_site: "Pagamento na clínica",
+  insurance: "Convênio",
 };
 
 const historyLabels: Record<string, string> = {
@@ -58,6 +59,10 @@ const historyLabels: Record<string, string> = {
   reschedule_requested: "Remarcação solicitada",
   change_request_approved: "Solicitação aprovada",
   change_request_rejected: "Solicitação recusada",
+  submitted: "Solicitação enviada à clínica",
+  confirmed: "Agendamento confirmado",
+  completed: "Atendimento concluído",
+  expired: "Reserva expirada",
 };
 
 function localDate(value: Date, timezone: string) {
@@ -124,6 +129,7 @@ function AppointmentCard({
       professionalId: appointment.professional_id,
       from,
       to,
+      modality: appointment.modality,
     },
     {
       enabled: reschedulingOpen && appointment.kind === "consultation",
@@ -153,6 +159,17 @@ function AppointmentCard({
       setReschedulingOpen(false);
     },
   });
+  const submitReservation = trpc.clinic.submitHeld.useMutation({
+    onSuccess: async () => {
+      await utils.clinic.myAppointments.invalidate();
+      toast.success("Solicitação enviada para a clínica.");
+    },
+    onError: error => toast.error(error.message),
+  });
+  const canSubmitReservation =
+    appointment.status === "held" &&
+    Boolean(appointment.hold_expires_at) &&
+    new Date(appointment.hold_expires_at ?? 0) > new Date();
   const canRequestChange =
     ["held", "confirmed", "pending_payment"].includes(appointment.status) &&
     new Date(appointment.starts_at) > new Date();
@@ -192,7 +209,7 @@ function AppointmentCard({
   return (
     <article className="space-y-4 p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="rounded-xl bg-[#087A92]/10 p-3 text-[#087A92]">
+        <div className="rounded-xl bg-primary/10 p-3 text-primary">
           <CalendarClock className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
@@ -204,7 +221,7 @@ function AppointmentCard({
                 : ""}
             </h3>
             <Badge variant="outline">
-              {statusLabels[appointment.status] ?? appointment.status}
+              {appointmentStatusLabel(appointment.status)}
             </Badge>
             {pendingRequest && (
               <Badge className="bg-amber-100 text-amber-900 hover:bg-amber-100">
@@ -218,19 +235,31 @@ function AppointmentCard({
             {appointment.professional?.display_name ??
               "Profissional não informado"}
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
             <MapPin className="h-4 w-4 shrink-0" />
             {appointment.clinic?.name ?? "Clínica não informada"}
+            {appointment.clinic?.address
+              ? ` · ${appointment.clinic.address}`
+              : ""}
             {appointment.clinic?.city ? ` · ${appointment.clinic.city}` : ""}
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
             <Clock3 className="h-4 w-4 shrink-0" />
             {formatDate(appointment.starts_at, timezone, {
               dateStyle: "long",
               timeStyle: "short",
             })}
           </p>
-          <p className="mt-1 text-sm text-slate-500">Paciente: {patientName}</p>
+          <p className="mt-1 text-sm text-slate-600">Paciente: {patientName}</p>
+          <p className="mt-1 text-sm text-slate-600">
+            {appointment.modality === "in_person"
+              ? "Presencial"
+              : "Teleconsulta"}
+            {" · "}
+            {appointment.coverage_type === "insurance"
+              ? "Convênio"
+              : "Particular"}
+          </p>
           {appointment.hold_expires_at && appointment.status === "held" && (
             <p className="mt-2 text-xs text-amber-700">
               Reserva expira às{" "}
@@ -253,6 +282,20 @@ function AppointmentCard({
             )}
             Detalhes
           </Button>
+          {canSubmitReservation && (
+            <Button
+              type="button"
+              className="bg-primary text-white hover:bg-primary-strong"
+              disabled={submitReservation.isPending}
+              onClick={() =>
+                submitReservation.mutate({ appointmentId: appointment.id })
+              }
+            >
+              {submitReservation.isPending
+                ? "Enviando…"
+                : "Enviar para a clínica"}
+            </Button>
+          )}
           {canRequestChange && !pendingRequest && (
             <>
               {appointment.status === "held" &&
@@ -339,13 +382,13 @@ function AppointmentCard({
         <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <div>
             <h4 className="font-semibold">Escolha um novo horário</h4>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-600">
               Apenas horários livres nos próximos 30 dias são exibidos.
             </p>
           </div>
           {availability.isLoading ? (
             <p
-              className="flex items-center gap-2 text-sm text-slate-500"
+              className="flex items-center gap-2 text-sm text-slate-600"
               role="status"
             >
               <LoaderCircle className="h-4 w-4 animate-spin" /> Consultando
@@ -366,8 +409,8 @@ function AppointmentCard({
                   onClick={() => setSelectedStart(slot.starts_at)}
                   className={`rounded-lg border px-3 py-2 text-left text-xs ${
                     selectedStart === slot.starts_at
-                      ? "border-[#087A92] bg-[#087A92] text-white"
-                      : "border-slate-200 bg-white hover:border-[#087A92]"
+                      ? "border-primary bg-primary text-white"
+                      : "border-slate-200 bg-white hover:border-primary"
                   }`}
                 >
                   {formatDate(slot.starts_at, slot.timezone, {
@@ -380,7 +423,7 @@ function AppointmentCard({
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-600">
               Não há horários livres neste período.
             </p>
           )}
@@ -423,7 +466,7 @@ function AppointmentCard({
                 changeRequest.isPending
               }
               onClick={submitReschedule}
-              className="bg-[#087A92] text-white hover:bg-[#076b80]"
+              className="bg-primary text-white hover:bg-primary-strong"
             >
               {changeRequest.isPending && (
                 <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
@@ -438,33 +481,38 @@ function AppointmentCard({
         <div className="grid gap-5 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
           <section>
             <h4 className="flex items-center gap-2 font-semibold">
-              <WalletCards className="h-4 w-4 text-[#087A92]" /> Pagamentos
+              <WalletCards className="h-4 w-4 text-primary" /> Pagamentos
             </h4>
             {appointment.payments.length ? (
               <ul className="mt-2 space-y-2 text-sm text-slate-600">
                 {appointment.payments.map(payment => (
                   <li key={payment.id} className="rounded-lg bg-white p-3">
-                    <p>{payment.method === "pix" ? "PIX" : "Cartão"}</p>
+                    <p>
+                      {paymentMethodLabels[payment.method] ?? payment.method}
+                    </p>
                     <p className="mt-1">
-                      R$ {payment.amount.toFixed(2).replace(".", ",")} ·{" "}
+                      {payment.method === "insurance"
+                        ? "Coberto pelo convênio"
+                        : `R$ ${payment.amount.toFixed(2).replace(".", ",")}`}{" "}
+                      ·{" "}
                       {paymentStatusLabels[payment.status] ?? payment.status}
                     </p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-slate-600">
                 Não há pagamento registrado para este agendamento.
               </p>
             )}
           </section>
           <section>
             <h4 className="flex items-center gap-2 font-semibold">
-              <FileText className="h-4 w-4 text-[#087A92]" /> Orientações e
+              <FileText className="h-4 w-4 text-primary" /> Orientações e
               documentos
             </h4>
             {documents.isLoading ? (
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-slate-600">
                 Carregando documentos…
               </p>
             ) : documents.isError ? (
@@ -482,7 +530,7 @@ function AppointmentCard({
                           current === document.id ? null : document.id
                         )
                       }
-                      className="text-left text-sm font-semibold text-[#087A92] hover:underline"
+                      className="text-left text-sm font-semibold text-primary hover:underline"
                     >
                       {document.title}
                     </button>
@@ -495,7 +543,7 @@ function AppointmentCard({
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-slate-600">
                 A clínica ainda não disponibilizou documentos ou orientações.
               </p>
             )}
@@ -509,7 +557,7 @@ function AppointmentCard({
                     <p className="font-medium">
                       {historyLabels[event.action] ?? "Atualização"}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-600">
                       {formatDate(event.created_at, timezone, {
                         dateStyle: "medium",
                         timeStyle: "short",
@@ -520,7 +568,7 @@ function AppointmentCard({
                 ))}
               </ol>
             ) : (
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-slate-600">
                 Nenhuma alteração registrada.
               </p>
             )}
@@ -581,7 +629,7 @@ export default function PatientAppointments() {
   if (appointments.isLoading || patientProfiles.isLoading) {
     return (
       <div
-        className="flex items-center gap-2 py-8 text-sm text-slate-500"
+        className="flex items-center gap-2 py-8 text-sm text-slate-600"
         role="status"
       >
         <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -623,11 +671,11 @@ export default function PatientAppointments() {
   return (
     <div className="space-y-7">
       <div>
-        <p className="text-sm font-semibold text-[#18AFA0]">Área do paciente</p>
+        <p className="text-sm font-semibold text-primary">Área do paciente</p>
         <h2 className="mt-1 text-3xl font-bold tracking-tight">
           Meus agendamentos
         </h2>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-600">
           Consulte atendimentos, pagamentos, documentos e solicitações de
           alteração.
         </p>
@@ -673,7 +721,7 @@ export default function PatientAppointments() {
                     />
                   ))
                 ) : (
-                  <p className="p-6 text-sm text-slate-500">
+                  <p className="p-6 text-sm text-slate-600">
                     {group.id === "upcoming"
                       ? "Você não possui atendimentos futuros."
                       : "Não há agendamentos nesta categoria."}

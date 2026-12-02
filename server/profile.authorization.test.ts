@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./db", () => ({
   createHeldAppointment: vi.fn(),
-  deleteHeldAppointment: vi.fn(),
   getUserProfile: vi.fn(),
   listAllAppointments: vi.fn(),
   listAppointmentsForPatient: vi.fn(),
@@ -25,7 +24,13 @@ import { updateUserProfile } from "./db";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 
-type Role = "patient" | "doctor" | "operator" | "admin";
+type Role =
+  | "patient"
+  | "doctor"
+  | "health_professional"
+  | "receptionist"
+  | "clinic_admin"
+  | "global_admin";
 const testUserId = "61c39c17-7401-41e7-9e2d-7bed9ade60a0";
 
 function context(role: Role | null, id = testUserId): TrpcContext {
@@ -54,7 +59,14 @@ describe("profile procedures", () => {
   });
 
   it("returns only the signed-in user's non-clinical profile fields for each role", async () => {
-    for (const role of ["patient", "doctor", "operator", "admin"] as const) {
+    for (const role of [
+      "patient",
+      "doctor",
+      "health_professional",
+      "receptionist",
+      "clinic_admin",
+      "global_admin",
+    ] as const) {
       const profile = await appRouter.createCaller(context(role)).profile.me();
       expect(profile).toMatchObject({
         id: testUserId,
